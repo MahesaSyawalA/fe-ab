@@ -22,7 +22,7 @@ export function SquadView({ basePath }: { basePath: string }) {
     <div className='mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-5 pb-12'>
       <ListPageHeader
         title='Squad'
-        subtitle='Daftar Squad'
+        subtitle='Kelola tim sales, wilayah operasional, dan supervisor'
         addLabel='Tambah Squad'
         onAddClick={() => router.push(`${basePath}/tambah`)}
       />
@@ -30,6 +30,7 @@ export function SquadView({ basePath }: { basePath: string }) {
       <SearchFilterBar
         searchQuery={list.searchQuery}
         onSearchChange={list.setSearchQuery}
+        placeholder='Cari nama squad, kode, atau wilayah...'
         onOpenFilterModal={() => setFilterOpen(true)}
         activeFilterCount={list.status === 'semua' ? 0 : 1}
       />

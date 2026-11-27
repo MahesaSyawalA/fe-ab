@@ -80,14 +80,14 @@ function SquadFilterDrawerContent({
           type='button'
           variant='outline'
           onClick={onReset}
-          className='h-10 rounded-xl text-xs font-semibold shadow-none cursor-pointer'
+          className='h-10 sm:h-9 w-full rounded-md text-xs font-semibold cursor-pointer border-border bg-card shadow-none hover:bg-muted/50'
         >
           Reset
         </Button>
         <Button
           type='button'
           onClick={() => onApply(draftStatus)}
-          className='h-10 rounded-xl text-xs font-semibold cursor-pointer'
+          className='h-10 sm:h-9 w-full rounded-md text-xs font-semibold text-white shadow-sm bg-primary-default hover:bg-primary-hover active:bg-primary data-[pressed=true]:bg-primary transition-all cursor-pointer'
         >
           Terapkan Filter
         </Button>
@@ -111,7 +111,7 @@ function SquadFilterDialogContent({
         <Modal.Heading className='text-base font-bold text-foreground text-left'>
           Filter Squad
         </Modal.Heading>
-        <p className='text-xs text-muted-foreground text-left'>
+        <p className='text-xs sm:text-sm text-secondary-foreground text-left'>
           {activeCount > 0
             ? `${activeCount} filter aktif`
             : 'Pilih status untuk menyaring squad'}
@@ -130,14 +130,14 @@ function SquadFilterDialogContent({
           type='button'
           variant='outline'
           onClick={onReset}
-          className='h-10 rounded-xl text-xs font-semibold shadow-none cursor-pointer'
+          className='h-10 sm:h-9 w-full rounded-md text-xs font-semibold cursor-pointer border-border bg-card shadow-none hover:bg-muted/50'
         >
           Reset
         </Button>
         <Button
           type='button'
           onClick={() => onApply(draftStatus)}
-          className='h-10 rounded-xl text-xs font-semibold cursor-pointer'
+          className='h-10 sm:h-9 w-full rounded-md text-xs font-semibold text-white shadow-sm bg-primary-default hover:bg-primary-hover active:bg-primary data-[pressed=true]:bg-primary transition-all cursor-pointer'
         >
           Terapkan Filter
         </Button>

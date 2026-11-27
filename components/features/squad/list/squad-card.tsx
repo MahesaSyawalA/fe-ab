@@ -46,12 +46,12 @@ export function SquadCard({ squad, onEdit, className }: SquadCardProps) {
           </AvatarGroup>
         </div>
 
-        <ProgressBar label='Finished' value={squad.progress_persen} />
+        <ProgressBar label='Selesai' value={squad.progress_persen} />
 
         <div className='flex items-center justify-between gap-2'>
           <span className='flex items-center gap-1.5 text-[11px] text-secondary-foreground'>
             <CalendarDays className='size-3.5' />
-            Created {formatShortDate(squad.created_at)}
+            Dibuat {formatShortDate(squad.created_at)}
           </span>
           <Button
             type='button'
