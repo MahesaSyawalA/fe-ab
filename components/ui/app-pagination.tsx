@@ -70,12 +70,13 @@ export function AppPagination({
         <Pagination.Content className='!self-center self-center items-center justify-center mx-auto flex-wrap gap-1 sm:gap-1.5'>
           <Pagination.Item>
             <Pagination.Previous
+              aria-label='Sebelumnya'
               isDisabled={page <= 1}
               onPress={() => onPageChange(Math.max(1, page - 1))}
               className='cursor-pointer text-xs hover:text-primary hover:bg-primary/10 transition-colors disabled:opacity-40 disabled:pointer-events-none'
             >
               <Pagination.PreviousIcon />
-              <span>Sebelumnya</span>
+              <span className='hidden sm:inline'>Sebelumnya</span>
             </Pagination.Previous>
           </Pagination.Item>
 
@@ -104,11 +105,12 @@ export function AppPagination({
 
           <Pagination.Item>
             <Pagination.Next
+              aria-label='Selanjutnya'
               isDisabled={page >= effectiveTotalPages}
               onPress={() => onPageChange(Math.min(effectiveTotalPages, page + 1))}
               className='cursor-pointer text-xs hover:text-primary hover:bg-primary/10 transition-colors disabled:opacity-40 disabled:pointer-events-none'
             >
-              <span>Selanjutnya</span>
+              <span className='hidden sm:inline'>Selanjutnya</span>
               <Pagination.NextIcon />
             </Pagination.Next>
           </Pagination.Item>

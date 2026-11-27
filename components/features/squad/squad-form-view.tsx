@@ -30,6 +30,32 @@ export function SquadFormView({ basePath, squad }: SquadFormViewProps) {
       <SubpageHeader
         title={s.isEdit ? 'Edit Squad' : 'Tambah Squad Baru'}
         onBack={s.requestCancel}
+        rightAction={
+          s.isEdit ? (
+            <div className='flex items-center gap-1.5'>
+              <Button
+                type='button'
+                variant='ghost'
+                size='icon-sm'
+                onClick={() => s.setDialog('delete')}
+                className='size-8 rounded-full text-destructive hover:bg-destructive/10 cursor-pointer md:hidden'
+                aria-label='Hapus Squad'
+              >
+                <Trash2 className='size-4' />
+              </Button>
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                onClick={() => s.setDialog('delete')}
+                className='hidden md:flex h-9 rounded-xl border-destructive/30 bg-destructive/5 text-destructive shadow-2xs hover:bg-destructive/10 gap-1.5 px-3.5 cursor-pointer text-xs font-semibold'
+              >
+                <Trash2 className='size-3.5' />
+                <span>Hapus Squad</span>
+              </Button>
+            </div>
+          ) : undefined
+        }
       />
 
       <form onSubmit={s.onSubmit} noValidate className='flex flex-1 flex-col gap-4 px-4 pt-2 md:px-0 md:pt-0'>
@@ -141,20 +167,6 @@ export function SquadFormView({ basePath, squad }: SquadFormViewProps) {
             Tambahkan Member Lainnya
           </Button>
         </div>
-
-        {s.isEdit && (
-          <div className='flex justify-start pt-1'>
-            <Button
-              type='button'
-              variant='destructive'
-              onClick={() => s.setDialog('delete')}
-              className='h-9 w-fit gap-1.5 rounded-md border border-destructive/30 bg-destructive/10 px-4 text-xs font-semibold text-destructive shadow-none hover:bg-destructive/15 active:bg-destructive/20 transition-all cursor-pointer'
-            >
-              <Trash2 className='size-3.5' />
-              <span>Hapus Squad</span>
-            </Button>
-          </div>
-        )}
 
         {errors.root?.server && (
           <p className='text-xs font-medium text-destructive'>{errors.root.server.message}</p>

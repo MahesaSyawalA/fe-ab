@@ -136,26 +136,26 @@ export function TambahKolomForm({ onClose }: { onClose: () => void }) {
         ))}
       </div>
 
-      <div className='grid grid-cols-2 gap-3 pt-2'>
+      <div className='grid grid-cols-2 gap-3 w-full pt-2 sm:flex sm:w-full sm:justify-end sm:items-center sm:gap-2.5'>
         <Button
           type='button'
           variant='outline'
           onClick={onClose}
           disabled={isPending}
-          className='h-10 rounded-xl text-xs font-semibold cursor-pointer'
+          className='h-10 sm:h-9 w-full sm:w-28 rounded-md text-xs text-foreground font-semibold cursor-pointer border-border bg-card shadow-none hover:bg-muted/50'
         >
           Batal
         </Button>
         <Button
           type='submit'
           disabled={isPending}
-          className='h-10 rounded-xl text-xs font-semibold cursor-pointer'
+          className='h-10 sm:h-9 w-full sm:w-auto sm:min-w-[130px] sm:px-5 rounded-md text-xs font-semibold text-white shadow-sm bg-primary-default hover:bg-primary-hover active:bg-primary data-[pressed=true]:bg-primary transition-all cursor-pointer disabled:opacity-60'
         >
           {isPending ? (
-            <>
-              <Loader2 className='mr-2 size-4 animate-spin' />
-              Menambahkan...
-            </>
+            <span className='flex items-center gap-1.5'>
+              <Loader2 className='size-3.5 animate-spin' />
+              <span>Menambahkan...</span>
+            </span>
           ) : (
             'Tambah Kolom'
           )}
