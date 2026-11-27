@@ -74,7 +74,7 @@ export function UserNotification() {
                     ) : (
                         <Dropdown.Menu
                             aria-label='Daftar Notifikasi'
-                            className='max-h-96 overflow-y-auto p-2'
+                            className='max-h-[min(24rem,65dvh)] overflow-y-auto overscroll-contain p-2'
                             onAction={(key) => handleOpen(String(key))}
                         >
                             {items.map((item) => (
