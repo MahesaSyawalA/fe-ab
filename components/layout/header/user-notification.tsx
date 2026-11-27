@@ -95,8 +95,8 @@ export function UserNotification() {
                                         </div>
                                         <div className='flex flex-col gap-1 flex-1'>
                                             <p className='text-sm font-semibold text-foreground leading-tight'>{item.title}</p>
-                                            <p className='text-xs text-muted-foreground whitespace-normal leading-relaxed'>{item.message}</p>
-                                            <p className='text-[10px] text-muted-foreground/60 mt-0.5'>
+                                            <p className='text-xs text-secondary-foreground whitespace-normal leading-relaxed'>{item.message}</p>
+                                            <p className='text-[10px] text-secondary-foreground/60 mt-0.5'>
                                                 {formatDistanceToNow(new Date(item.created_at), { addSuffix: true, locale: localeId })}
                                             </p>
                                         </div>
