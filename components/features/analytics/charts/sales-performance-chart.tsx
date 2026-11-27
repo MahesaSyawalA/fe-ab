@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { SurfaceCard } from '@/components/ui/surface-card';
 import { CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { formatFullRupiah, toFiniteNumber } from '@/lib/utils';
 import type { PerformaSalesItem } from '@/types/analytics.types';
 import { SegmentedTabs } from './segmented-tabs';
@@ -93,6 +94,7 @@ export function SalesPerformanceChart({
   isLoading = false,
   onResetFilter,
 }: SalesPerformanceChartProps) {
+  const isMobile = useIsMobile();
   const [mode, setMode] = React.useState<ChartMode>('vertical');
 
   const chartData: SalesChartDatum[] = React.useMemo(
@@ -119,6 +121,19 @@ export function SalesPerformanceChart({
   const title =
     variant === 'dashboard' ? 'Performa Sales' : 'Performa Sales';
 
+  const { revenueDomainMax, countDomainMax } = React.useMemo(() => {
+    const maxRev = Math.max(...chartData.map((d) => d.revenueJt), 0);
+    const maxCnt = Math.max(
+      ...chartData.map((d) => Math.max(d.kunjungan, d.closing)),
+      0,
+    );
+    const revMax = maxRev > 0 ? Math.ceil(maxRev / 50) * 50 : 100;
+    const cntMax = maxCnt > 4 ? Math.ceil(maxCnt / 4) * 4 : 4;
+    return { revenueDomainMax: revMax, countDomainMax: cntMax };
+  }, [chartData]);
+
+  const mobileChartHeight = 248;
+  const mobileScrollWidth = Math.max(chartData.length * 56, 260);
   const horizontalHeight = Math.max(chartData.length * 62, 240);
 
   return (
@@ -163,71 +178,224 @@ export function SalesPerformanceChart({
             )}
           </div>
         ) : mode === 'vertical' ? (
-          <div className='h-72 w-full min-w-0'>
-            <ResponsiveContainer width='100%' height='100%'>
-              <BarChart
-                data={chartData}
-                margin={{ top: 8, right: -8, left: -12, bottom: 4 }}
-              >
-                <CartesianGrid strokeDasharray='3 3' stroke='var(--border)' vertical={false} />
-                <XAxis
-                  dataKey='shortName'
-                  tick={{ fontSize: 11, fill: 'var(--secondary-foreground)' }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  yAxisId='revenue'
-                  tickFormatter={(val) => `${val}jt`}
-                  tick={{ fontSize: 11, fill: 'var(--secondary-foreground)' }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  yAxisId='count'
-                  orientation='right'
-                  allowDecimals={false}
-                  tick={{ fontSize: 11, fill: 'var(--secondary-foreground)' }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  content={<SalesChartTooltip />}
-                  wrapperStyle={{ zIndex: 50 }}
-                  cursor={{ fill: 'var(--muted)', opacity: 0.45 }}
-                />
-                <Legend
-                  wrapperStyle={{ fontSize: 11, paddingTop: 8 }}
-                  iconType='circle'
-                  iconSize={8}
-                />
-                <Bar
-                  yAxisId='revenue'
-                  dataKey='revenueJt'
-                  name='Revenue (jt)'
-                  fill='var(--primary-default)'
-                  radius={[4, 4, 0, 0]}
-                  maxBarSize={22}
-                />
-                <Bar
-                  yAxisId='count'
-                  dataKey='kunjungan'
-                  name='Kunjungan'
-                  fill='var(--color-kanban-orange)'
-                  radius={[4, 4, 0, 0]}
-                  maxBarSize={16}
-                />
-                <Bar
-                  yAxisId='count'
-                  dataKey='closing'
-                  name='Closing'
-                  fill='var(--accent-default)'
-                  radius={[4, 4, 0, 0]}
-                  maxBarSize={16}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          isMobile ? (
+            <div className='flex w-full min-w-0 flex-col gap-2'>
+              <div className='flex w-full min-w-0 items-stretch'>
+                <div className='w-[46px] shrink-0'>
+                  <BarChart
+                    width={46}
+                    height={mobileChartHeight}
+                    data={chartData}
+                    margin={{ top: 10, right: 0, left: 0, bottom: 4 }}
+                  >
+                    <XAxis
+                      dataKey='shortName'
+                      height={24}
+                      tick={false}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      yAxisId='revenue'
+                      width={44}
+                      domain={[0, revenueDomainMax]}
+                      tickFormatter={(val) => `${val}jt`}
+                      tick={{ fontSize: 10, fill: 'var(--secondary-foreground)' }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Bar
+                      yAxisId='revenue'
+                      dataKey='revenueJt'
+                      fill='transparent'
+                      barSize={0}
+                      isAnimationActive={false}
+                    />
+                  </BarChart>
+                </div>
+
+                <div className='no-scrollbar flex-1 min-w-0 overflow-x-auto'>
+                  <div style={{ width: mobileScrollWidth, height: mobileChartHeight }}>
+                    <ResponsiveContainer width='100%' height='100%'>
+                      <BarChart
+                        data={chartData}
+                        barGap={3}
+                        margin={{ top: 10, right: 8, left: 8, bottom: 4 }}
+                      >
+                        <CartesianGrid strokeDasharray='3 3' stroke='var(--border)' vertical={false} />
+                        <XAxis
+                          dataKey='shortName'
+                          interval={0}
+                          height={24}
+                          tick={{ fontSize: 11, fill: 'var(--secondary-foreground)' }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <YAxis yAxisId='revenue' hide domain={[0, revenueDomainMax]} />
+                        <YAxis yAxisId='count' hide domain={[0, countDomainMax]} />
+                        <Tooltip
+                          content={<SalesChartTooltip />}
+                          wrapperStyle={{ zIndex: 50 }}
+                          cursor={{ fill: 'var(--muted)', opacity: 0.45 }}
+                        />
+                        <Bar
+                          yAxisId='revenue'
+                          dataKey='revenueJt'
+                          name='Revenue (jt)'
+                          fill='var(--primary-default)'
+                          radius={[3, 3, 0, 0]}
+                          barSize={10}
+                        />
+                        <Bar
+                          yAxisId='count'
+                          dataKey='kunjungan'
+                          name='Kunjungan'
+                          fill='var(--color-kanban-orange)'
+                          radius={[3, 3, 0, 0]}
+                          barSize={8}
+                        />
+                        <Bar
+                          yAxisId='count'
+                          dataKey='closing'
+                          name='Closing'
+                          fill='var(--accent-default)'
+                          radius={[3, 3, 0, 0]}
+                          barSize={8}
+                        />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                <div className='w-6 shrink-0'>
+                  <BarChart
+                    width={24}
+                    height={mobileChartHeight}
+                    data={chartData}
+                    margin={{ top: 10, right: 0, left: 0, bottom: 4 }}
+                  >
+                    <XAxis
+                      dataKey='shortName'
+                      height={24}
+                      tick={false}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      yAxisId='count'
+                      width={22}
+                      orientation='right'
+                      domain={[0, countDomainMax]}
+                      allowDecimals={false}
+                      tick={{ fontSize: 10, fill: 'var(--secondary-foreground)' }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Bar
+                      yAxisId='count'
+                      dataKey='kunjungan'
+                      fill='transparent'
+                      barSize={0}
+                      isAnimationActive={false}
+                    />
+                  </BarChart>
+                </div>
+              </div>
+
+              <div className='flex flex-wrap items-center justify-center gap-4 pt-1 text-[11px]'>
+                <span className='flex items-center gap-1.5 text-foreground'>
+                  <span
+                    className='size-2 rounded-full shrink-0'
+                    style={{ backgroundColor: 'var(--primary-default)' }}
+                  />
+                  Revenue (jt)
+                </span>
+                <span className='flex items-center gap-1.5 text-foreground'>
+                  <span
+                    className='size-2 rounded-full shrink-0'
+                    style={{ backgroundColor: 'var(--color-kanban-orange)' }}
+                  />
+                  Kunjungan
+                </span>
+                <span className='flex items-center gap-1.5 text-foreground'>
+                  <span
+                    className='size-2 rounded-full shrink-0'
+                    style={{ backgroundColor: 'var(--accent-default)' }}
+                  />
+                  Closing
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div className='h-72 w-full min-w-0'>
+              <ResponsiveContainer width='100%' height='100%'>
+                <BarChart
+                  data={chartData}
+                  margin={{ top: 8, right: -8, left: -12, bottom: 4 }}
+                >
+                  <CartesianGrid strokeDasharray='3 3' stroke='var(--border)' vertical={false} />
+                  <XAxis
+                    dataKey='shortName'
+                    interval={0}
+                    tick={{ fontSize: 11, fill: 'var(--secondary-foreground)' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    yAxisId='revenue'
+                    domain={[0, revenueDomainMax]}
+                    tickFormatter={(val) => `${val}jt`}
+                    tick={{ fontSize: 11, fill: 'var(--secondary-foreground)' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    yAxisId='count'
+                    orientation='right'
+                    domain={[0, countDomainMax]}
+                    allowDecimals={false}
+                    tick={{ fontSize: 11, fill: 'var(--secondary-foreground)' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    content={<SalesChartTooltip />}
+                    wrapperStyle={{ zIndex: 50 }}
+                    cursor={{ fill: 'var(--muted)', opacity: 0.45 }}
+                  />
+                  <Legend
+                    wrapperStyle={{ fontSize: 11, paddingTop: 8 }}
+                    iconType='circle'
+                    iconSize={8}
+                  />
+                  <Bar
+                    yAxisId='revenue'
+                    dataKey='revenueJt'
+                    name='Revenue (jt)'
+                    fill='var(--primary-default)'
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={22}
+                  />
+                  <Bar
+                    yAxisId='count'
+                    dataKey='kunjungan'
+                    name='Kunjungan'
+                    fill='var(--color-kanban-orange)'
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={16}
+                  />
+                  <Bar
+                    yAxisId='count'
+                    dataKey='closing'
+                    name='Closing'
+                    fill='var(--accent-default)'
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={16}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )
         ) : (
           <div className='w-full min-w-0' style={{ height: horizontalHeight }}>
             <ResponsiveContainer width='100%' height='100%'>
