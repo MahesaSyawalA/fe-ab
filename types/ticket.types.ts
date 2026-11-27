@@ -61,7 +61,6 @@ export interface TiketWithDetails extends Tiket {
   penawaran_list?: Penawaran[];
   durasi_siklus_hari?: number | null;
   jumlah_penawaran?: number;
-  /** Dari PO/realisasi; null sebelum PO atau lost. */
   nilai_revenue?: number | null;
   id_squad?: string | null;
   nama_squad?: string | null;

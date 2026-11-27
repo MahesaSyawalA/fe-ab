@@ -301,7 +301,6 @@ export function useKanbanBoard() {
       };
     }, [filteredTicketsByStage]);
 
-  // Ikut filter, supaya jumlahnya sama dengan total di kartu pipeline.
   const teamContributions: TeamContributionItem[] = React.useMemo(
     () =>
       ringkasPerSales(Object.values(filteredTicketsByStage).flat()).map((m) => ({

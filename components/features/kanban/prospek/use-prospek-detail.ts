@@ -179,7 +179,6 @@ export function useProspekDetail({
         params.activity.jenis_kegiatan === 'quotation' ||
         params.activity.jenis_kegiatan === 'po' ||
         params.activity.jenis_kegiatan === 'revenue';
-      // Nilai dokumen (quotation/po/revenue) tidak boleh menimpa estimasi, juga di update optimistis.
       const { estimasi_nilai: nilaiInput, ...tanpaEstimasi } = params.ticketUpdates ?? {};
       const moveTicketUpdates = isDocumentActivity ? tanpaEstimasi : params.ticketUpdates;
 
@@ -189,7 +188,6 @@ export function useProspekDetail({
         ticketUpdates: moveTicketUpdates,
         catatan: params.activity.catatan,
         tanggal_dokumen: params.activity.tanggal || undefined,
-        // Tahap tidak berubah: minta backend tetap menyimpan nilai PO/realisasi (0 = tidak diisi).
         create_stage_document:
           params.fromStageId === params.toStageId &&
           (params.activity.jenis_kegiatan === 'po' || params.activity.jenis_kegiatan === 'revenue') &&

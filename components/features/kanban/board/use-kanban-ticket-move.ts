@@ -92,7 +92,6 @@ export function useKanbanTicketMove({
       params.activity?.jenis_kegiatan === 'quotation' ||
       params.activity?.jenis_kegiatan === 'po' ||
       params.activity?.jenis_kegiatan === 'revenue';
-    // Nilai dokumen (quotation/po/revenue) tidak boleh menimpa estimasi, juga di update optimistis.
     const { estimasi_nilai: nilaiInput, ...tanpaEstimasi } = params.ticketUpdates ?? {};
     const moveTicketUpdates = isDocumentActivity ? tanpaEstimasi : params.ticketUpdates;
 

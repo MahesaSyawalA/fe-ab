@@ -7,7 +7,6 @@ export const pusherClient =
     typeof window !== 'undefined' && key
         ? new PusherClient(key, {
             cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
-            // Lewat axios supaya otorisasi channel privat membawa sesi yang sama dengan API lain.
             channelAuthorization: {
                 transport: 'ajax',
                 endpoint: '/pusher/auth',

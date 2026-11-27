@@ -7,7 +7,6 @@ import { useSession } from 'next-auth/react';
 import { pusherClient } from '@/lib/pusher';
 import { notificationService } from '@/services/notification-service';
 
-/** Daftar notifikasi milik user login, disegarkan lewat Pusher. */
 export function useNotifications() {
   const { data: session } = useSession();
   const userId = session?.user?.id_user || session?.user?.id || '';

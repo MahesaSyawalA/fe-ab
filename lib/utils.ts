@@ -21,7 +21,6 @@ export function toFiniteNumber(value: unknown): number {
   return 0;
 }
 
-/** Tiket ber-revenue masuk `revenue` saja, tiket lost tidak dihitung, sisanya masuk `estimasi`. */
 export function sumNilaiTiket(
   tickets: { estimasi_nilai?: number; nilai_revenue?: number | null; status?: string }[],
 ): { estimasi: number; revenue: number } {
@@ -34,7 +33,6 @@ export function sumNilaiTiket(
   return { estimasi, revenue };
 }
 
-/** Semua anggota yang punya tiket, urut revenue terbesar lalu estimasi. */
 export function ringkasPerSales(
   tickets: {
     id_user?: string | null;
