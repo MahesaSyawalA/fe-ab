@@ -114,7 +114,7 @@ export function StageActivityDialog({
                   style={{ backgroundColor: targetStage.dotColor }}
                 >
                   <Plus className='size-3' />
-                  Tambah Card: {targetStage.nama_tahap}
+                  Tambah Tiket: {targetStage.nama_tahap}
                 </Badge>
               )}
             </div>
@@ -127,7 +127,7 @@ export function StageActivityDialog({
                   <span className='truncate font-semibold'>{ticket.judul}</span>
                 </span>
               ) : (
-                `Tambah Card ke Tahap ${targetStage.nama_tahap}`
+                `Tambah Tiket ke Tahap ${targetStage.nama_tahap}`
               )}
             </Modal.Heading>
 

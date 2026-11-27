@@ -148,7 +148,7 @@ export function KanbanBoardColumn({
             className='h-9 w-full gap-1.5 rounded-xl border-dashed border-border bg-white text-xs font-semibold text-muted-foreground shadow-none hover:border-primary/40 hover:bg-primary/5 hover:text-primary cursor-pointer'
           >
             <Plus className='size-3.5' />
-            Add Card
+            Tambah Tiket
           </Button>
         )}
       </KanbanColumn>
