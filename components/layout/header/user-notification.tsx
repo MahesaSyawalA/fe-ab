@@ -74,7 +74,7 @@ export function UserNotification() {
                     ) : (
                         <Dropdown.Menu
                             aria-label='Daftar Notifikasi'
-                            className='max-h-[min(24rem,65dvh)] overflow-y-auto overscroll-contain p-2'
+                            className='max-h-[min(24rem,65dvh)] gap-1.5 overflow-y-auto overscroll-contain p-2'
                             onAction={(key) => handleOpen(String(key))}
                         >
                             {items.map((item) => (
@@ -83,7 +83,7 @@ export function UserNotification() {
                                     id={item.id_notifikasi}
                                     textValue={item.title}
                                     className={cn(
-                                        'mb-1 rounded-lg p-3',
+                                        'shrink-0 items-start rounded-lg p-3',
                                         item.isRead
                                             ? 'bg-card border border-border/40 data-[hover=true]:bg-secondary/50'
                                             : 'bg-[#FFF9F5] dark:bg-secondary data-[hover=true]:bg-[#FFF9F5]/80',
