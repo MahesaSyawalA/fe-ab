@@ -13,16 +13,19 @@ export const useSiklusPenjualanQuery = (params: AnalyticsParams) =>
   useQuery({
     queryKey: analyticsKeys.siklus(params),
     queryFn: () => analyticsService.getSiklusPenjualan(params),
+    refetchOnWindowFocus: true,
   });
 
 export const usePerformaSalesQuery = (params: AnalyticsParams) =>
   useQuery({
     queryKey: analyticsKeys.performa(params),
     queryFn: () => analyticsService.getPerformaSales(params),
+    refetchOnWindowFocus: true,
   });
 
 export const useTopSpendersQuery = (params: AnalyticsParams) =>
   useQuery({
     queryKey: analyticsKeys.topSpenders(params),
     queryFn: () => analyticsService.getTopSpenders(params),
+    refetchOnWindowFocus: true,
   });

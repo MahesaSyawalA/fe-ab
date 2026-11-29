@@ -47,9 +47,7 @@ export function AnalyticsHeroRevenueCard({
         )}
 
         <span className='text-xs sm:text-sm text-white/85'>
-          {totalClosing > 0
-            ? `dari ${totalClosing.toLocaleString('id-ID')} closing · ${periodLabel}`
-            : 'Belum ada closing di periode ini'}
+          PO &amp; won · {totalClosing.toLocaleString('id-ID')} closing · {periodLabel}
         </span>
       </CardContent>
     </Card>

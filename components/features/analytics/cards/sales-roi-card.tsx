@@ -54,7 +54,7 @@ export function SalesRoiCard({ items, isLoading = false }: SalesRoiCardProps) {
               <Info className='size-4' />
             </Tooltip.Trigger>
             <Tooltip.Content className='max-w-xs rounded-lg border border-border bg-popover px-3 py-2 text-xs leading-relaxed text-popover-foreground shadow-md'>
-              Rasio dihitung dari total revenue dibagi gaji atau biaya bulanan sales pada periode terpilih.
+              ROI = (revenue − biaya) ÷ biaya × 100%. Biaya = biaya bulanan sales dikali lama periode (minimal 1 bulan).
             </Tooltip.Content>
           </Tooltip>
         </div>
@@ -74,13 +74,13 @@ export function SalesRoiCard({ items, isLoading = false }: SalesRoiCardProps) {
             {filledItems.map((s) => {
               const revenue = toFiniteNumber(s.revenue);
               const biaya = toFiniteNumber(s.biaya);
-              const ratio = biaya > 0 ? revenue / biaya : 0;
+              const roi = toFiniteNumber(s.roi_persen);
               const revenueWidth = Math.max((revenue / maxValue) * 100, revenue > 0 ? 3 : 0);
               const biayaWidth = Math.max((biaya / maxValue) * 100, biaya > 0 ? 3 : 0);
               const badgeClass =
-                ratio >= 1.5
+                roi >= 50
                   ? 'bg-emerald-50 text-success'
-                  : ratio >= 1
+                  : roi >= 0
                     ? 'bg-amber-50 text-warning'
                     : 'bg-rose-50 text-destructive';
 
@@ -96,7 +96,7 @@ export function SalesRoiCard({ items, isLoading = false }: SalesRoiCardProps) {
                         badgeClass,
                       )}
                     >
-                      {`${ratio.toFixed(1).replace('.', ',')}x`}
+                      {`${roi.toLocaleString('id-ID')}%`}
                     </span>
                   </div>
 

@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { ErrorState } from '@/components/ui/error-state';
 import { ListPageHeader } from '@/components/ui/list-page-header';
 import {
   usePerformaSalesQuery,
@@ -36,6 +37,8 @@ export function AnalyticsView({ variant }: { variant: Variant }) {
   );
   const periodLabel = formatPeriodLabel(params.from, params.to);
   const handleResetFilter = () => setParams(currentMonthRange());
+  const queries = isDashboard ? [performa, siklus, topSpenders] : [performa, siklus];
+  const isError = queries.some((q) => q.isError);
 
   return (
     <div className='mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-5 pb-12'>
@@ -43,7 +46,7 @@ export function AnalyticsView({ variant }: { variant: Variant }) {
         title={isDashboard ? 'Dashboard Eksekutif' : 'Rekap Penjualan'}
         subtitle={
           isDashboard
-            ? 'Konsolidasi realtime'
+            ? 'Ringkasan penjualan seluruh tim'
             : 'Durasi siklus penjualan dan efektivitas kunjungan per sales'
         }
         addLabel=''
@@ -51,47 +54,57 @@ export function AnalyticsView({ variant }: { variant: Variant }) {
 
       <AnalyticsFilterBar value={params} onChange={setParams} />
 
-      <div
-        className={cn(
-          'grid grid-cols-1 gap-3 sm:gap-4 items-stretch',
-          isDashboard ? 'lg:grid-cols-5' : 'lg:grid-cols-4',
-        )}
-      >
-        <AnalyticsHeroRevenueCard
-          totalRevenue={ringkasan?.total_revenue ?? 0}
-          totalClosing={totalClosing}
-          periodLabel={periodLabel}
-          isLoading={performa.isLoading}
-          className='lg:col-span-2'
+      {isError ? (
+        <ErrorState
+          title='Gagal Memuat Data'
+          description='Data penjualan tidak bisa diambil. Angka tidak ditampilkan agar tidak terbaca nol.'
+          onReset={() => queries.forEach((q) => q.refetch())}
         />
-
-        <AnalyticsKpiGrid
-          variant={variant}
-          totalKunjungan={ringkasan?.total_kunjungan ?? 0}
-          avgCycleDays={siklus.data?.rata_rata_hari ?? null}
-          roiPersen={ringkasan?.roi_persen ?? null}
-          isLoading={performa.isLoading || siklus.isLoading}
-          className='lg:contents'
-        />
-      </div>
-
-      <SalesPerformanceChart
-        variant={variant}
-        items={sales}
-        isLoading={performa.isLoading}
-        onResetFilter={handleResetFilter}
-      />
-
-      {isDashboard ? (
-        <div className='grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2'>
-          <TopSpendersCard
-            items={topSpenders.data ?? []}
-            isLoading={topSpenders.isLoading}
-          />
-          <SalesRoiCard items={sales} isLoading={performa.isLoading} />
-        </div>
       ) : (
-        <SalesCycleCard data={siklus.data} isLoading={siklus.isLoading} />
+        <>
+          <div
+            className={cn(
+              'grid grid-cols-1 gap-3 sm:gap-4 items-stretch',
+              isDashboard ? 'lg:grid-cols-5' : 'lg:grid-cols-4',
+            )}
+          >
+            <AnalyticsHeroRevenueCard
+              totalRevenue={ringkasan?.total_revenue ?? 0}
+              totalClosing={totalClosing}
+              periodLabel={periodLabel}
+              isLoading={performa.isLoading}
+              className='lg:col-span-2'
+            />
+
+            <AnalyticsKpiGrid
+              variant={variant}
+              totalKunjungan={ringkasan?.total_kunjungan ?? 0}
+              avgCycleDays={siklus.data?.rata_rata_hari ?? null}
+              roiPersen={ringkasan?.roi_persen ?? null}
+              isLoading={performa.isLoading || siklus.isLoading}
+              className='lg:contents'
+            />
+          </div>
+
+          <SalesPerformanceChart
+            variant={variant}
+            items={sales}
+            isLoading={performa.isLoading}
+            onResetFilter={handleResetFilter}
+          />
+
+          {isDashboard ? (
+            <div className='grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2'>
+              <TopSpendersCard
+                items={topSpenders.data ?? []}
+                isLoading={topSpenders.isLoading}
+              />
+              <SalesRoiCard items={sales} isLoading={performa.isLoading} />
+            </div>
+          ) : (
+            <SalesCycleCard data={siklus.data} isLoading={siklus.isLoading} />
+          )}
+        </>
       )}
     </div>
   );
