@@ -20,9 +20,6 @@ export const createOfferSchema = z.object({
   total_nilai: z.coerce
     .number({ message: 'Total nilai harus berupa angka' })
     .min(0, { message: 'Total nilai minimal 0' }),
-  status: z.enum(['draft', 'dikirim', 'disetujui', 'ditolak'], {
-    message: 'Pilih status penawaran yang valid',
-  }),
   url_file_penawaran: z
     .string()
     .trim()

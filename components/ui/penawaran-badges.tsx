@@ -3,36 +3,9 @@ import { AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import {
-  PENAWARAN_STATUS_CONFIG,
   getPenawaranValidity,
   type PenawaranValidityInfo,
 } from '@/lib/penawaran-utils';
-import type { StatusPenawaran } from '@/types/offer.types';
-
-interface PenawaranStatusBadgeProps {
-  status: StatusPenawaran;
-  className?: string;
-}
-
-export function PenawaranStatusBadge({
-  status,
-  className,
-}: PenawaranStatusBadgeProps) {
-  const cfg = PENAWARAN_STATUS_CONFIG[status] ?? PENAWARAN_STATUS_CONFIG.draft;
-  return (
-    <Badge
-      variant='outline'
-      className={cn(
-        'h-5 gap-1.5 rounded-full border px-2.5 text-[10px] font-semibold',
-        cfg.badgeClass,
-        className,
-      )}
-    >
-      <span className={cn('size-1.5 rounded-full', cfg.dotClass)} />
-      {cfg.label}
-    </Badge>
-  );
-}
 
 interface PenawaranValidityBadgeProps {
   tanggalPenawaran?: Date | string | null;

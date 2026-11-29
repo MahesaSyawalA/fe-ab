@@ -2,18 +2,12 @@ import { Building2, Calendar } from 'lucide-react';
 import { SurfaceCard } from '@/components/ui/surface-card';
 import { CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import {
-  PenawaranStatusBadge,
-  PenawaranValidityBadge,
-} from '@/components/ui/penawaran-badges';
+import { PenawaranValidityBadge } from '@/components/ui/penawaran-badges';
 import { TicketOutcomeBadge } from '@/components/ui/ticket-status-badge';
 import { Separator } from '@/components/ui/separator';
 import { parseLostReason } from '@/components/features/kanban/shared/lost-reason-fields';
 import { PRIORITY_CONFIG, AKTIVITAS_STAGE_CONFIG } from '@/constants/kanban-constants';
-import {
-  getPenawaranValidity,
-  isPenawaranActiveForValidity,
-} from '@/lib/penawaran-utils';
+import { getPenawaranValidity } from '@/lib/penawaran-utils';
 import { TiketWithDetails } from '@/types/ticket.types';
 import { cn, formatFullRupiah, formatShortDate } from '@/lib/utils';
 
@@ -37,7 +31,7 @@ export function ProspekSummaryCard({
 
   const latestPenawaran = ticket.penawaran_list?.[0];
   const latestValidity =
-    latestPenawaran && isPenawaranActiveForValidity(latestPenawaran.status)
+    latestPenawaran && ticket.status === 'open'
       ? getPenawaranValidity(latestPenawaran.tanggal_penawaran)
       : null;
 
@@ -123,9 +117,6 @@ export function ProspekSummaryCard({
             {priority.label}
           </Badge>
           <TicketOutcomeBadge status={ticket.status} />
-          {latestPenawaran && (
-            <PenawaranStatusBadge status={latestPenawaran.status} />
-          )}
           {latestValidity && (
             <PenawaranValidityBadge validity={latestValidity} />
           )}

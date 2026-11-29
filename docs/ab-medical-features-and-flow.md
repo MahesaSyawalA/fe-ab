@@ -27,7 +27,7 @@ Sistem CRM AB+ Medical dibangun dengan pendekatan modul berbasis fitur untuk mem
 
 ### E. Modul Dokumen Transaksi
 
-- **Manajemen Penawaran (Quotation):** Pencatatan riwayat penawaran, unggah dokumen PDF, status persetujuan, dan pelacakan masa berlaku penawaran (maksimal 1 bulan).
+- **Manajemen Penawaran (Quotation):** Pencatatan riwayat penawaran, unggah dokumen PDF, penomoran revisi otomatis, dan pelacakan masa berlaku penawaran (maksimal 1 bulan).
 - **Manajemen Purchase Order (PO):** Pencatatan PO yang diterima, nilai _revenue_ aktual, dan dokumen lampiran PO dari klien.
 
 ### F. Modul Pelaporan (Dashboard)

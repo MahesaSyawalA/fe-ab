@@ -44,7 +44,6 @@ export interface AktivitasPenawaranInfo {
   no_penawaran: string;
   revisi_ke: number;
   total_nilai: number;
-  status: string;
 }
 
 export interface AktivitasPurchaseOrderInfo {

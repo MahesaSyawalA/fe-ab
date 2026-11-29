@@ -8,10 +8,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
 import { TiketWithDetails } from '@/types/ticket.types';
 import { PRIORITY_CONFIG } from '@/constants/kanban-constants';
-import {
-  getPenawaranValidity,
-  isPenawaranActiveForValidity,
-} from '@/lib/penawaran-utils';
+import { getPenawaranValidity } from '@/lib/penawaran-utils';
 import { cn, formatCompactRupiah } from '@/lib/utils';
 
 interface KanbanTicketCardProps {
@@ -32,7 +29,7 @@ export function KanbanTicketCard({
 
   const latestPenawaran = ticket.penawaran_list?.[0];
   const latestValidity =
-    latestPenawaran && isPenawaranActiveForValidity(latestPenawaran.status)
+    latestPenawaran && ticket.status === 'open'
       ? getPenawaranValidity(latestPenawaran.tanggal_penawaran)
       : null;
   const showValidityAlert =

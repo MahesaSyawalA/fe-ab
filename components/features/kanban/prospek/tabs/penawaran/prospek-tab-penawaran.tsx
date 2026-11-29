@@ -6,7 +6,6 @@ import {
   Check,
   Pencil,
   Plus,
-  Send,
   X,
 } from 'lucide-react';
 import { toast } from '@heroui/react';
@@ -16,21 +15,12 @@ import { Button } from '@/components/ui/button';
 import { DocumentPreviewCard } from '@/components/ui/document-preview-card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { FilterDatePicker } from '@/components/features/kanban/filter/inputs/filter-date-picker';
-import { FilterSelectInput } from '@/components/features/kanban/filter/inputs/filter-select-input';
-import {
-  PenawaranStatusBadge,
-  PenawaranValidityBadge,
-} from '@/components/ui/penawaran-badges';
+import { PenawaranValidityBadge } from '@/components/ui/penawaran-badges';
 import { useUpdatePenawaranMutation } from '@/hooks/queries/use-kanban-query';
 import { getErrorMessage } from '@/lib/axios';
-import {
-  PENAWARAN_STATUS_CONFIG,
-  PENAWARAN_STATUS_OPTIONS,
-  getPenawaranValidity,
-  isPenawaranActiveForValidity,
-} from '@/lib/penawaran-utils';
+import { getPenawaranValidity } from '@/lib/penawaran-utils';
 import { formatFullRupiah, formatShortDate } from '@/lib/utils';
-import type { Penawaran, StatusPenawaran } from '@/types/offer.types';
+import type { Penawaran } from '@/types/offer.types';
 import type { TiketWithDetails } from '@/types/ticket.types';
 
 interface ProspekTabPenawaranProps {
@@ -58,38 +48,6 @@ export function ProspekTabPenawaran({
   const [updatingId, setUpdatingId] = React.useState<string | null>(null);
   const [editingDateId, setEditingDateId] = React.useState<string | null>(null);
   const [draftDate, setDraftDate] = React.useState('');
-
-  const handleStatusChange = async (
-    item: Penawaran,
-    nextStatus: StatusPenawaran,
-  ) => {
-    if (item.status === nextStatus) return;
-    setUpdatingId(item.id_penawaran);
-    try {
-      await updatePenawaranMutation.mutateAsync({
-        id: item.id_penawaran,
-        payload: { status: nextStatus },
-      });
-      toast.success('Status Penawaran Diperbarui', {
-        description: (
-          <span className='text-xs sm:text-sm text-secondary-foreground leading-relaxed'>
-            Penawaran <strong>{item.no_penawaran}</strong> diubah menjadi{' '}
-            <strong>{PENAWARAN_STATUS_CONFIG[nextStatus].label}</strong>.
-          </span>
-        ),
-      });
-    } catch (err) {
-      toast.danger('Gagal Memperbarui Status Penawaran', {
-        description: (
-          <span className='text-xs sm:text-sm text-secondary-foreground leading-relaxed'>
-            {getErrorMessage(err) || 'Terjadi kesalahan saat menyimpan status.'}
-          </span>
-        ),
-      });
-    } finally {
-      setUpdatingId(null);
-    }
-  };
 
   const handleSaveDate = async (item: Penawaran) => {
     if (!draftDate) return;
@@ -142,9 +100,10 @@ export function ProspekTabPenawaran({
         </div>
       ) : (
         <>
-          {penawaranList.map((item) => {
+          {penawaranList.map((item, index) => {
             const validity = getPenawaranValidity(item.tanggal_penawaran);
-            const showValidity = isPenawaranActiveForValidity(item.status);
+            // Masa berlaku hanya relevan untuk penawaran terbaru di tiket yang masih berjalan.
+            const showValidity = index === 0 && ticket.status === 'open';
             const isBusy = updatingId === item.id_penawaran;
             const isEditingDate = editingDateId === item.id_penawaran;
 
@@ -168,15 +127,11 @@ export function ProspekTabPenawaran({
                           {item.revisi_ke > 0 ? ` (Revisi ${item.revisi_ke})` : ''}
                         </Badge>
                       </div>
-                      <div className='flex flex-wrap items-center gap-1.5 pt-0.5'>
-                        <PenawaranStatusBadge status={item.status} />
-                        {showValidity && (
-                          <PenawaranValidityBadge
-                            validity={validity}
-                            showDetail
-                          />
-                        )}
-                      </div>
+                      {showValidity && (
+                        <div className='flex flex-wrap items-center gap-1.5 pt-0.5'>
+                          <PenawaranValidityBadge validity={validity} showDetail />
+                        </div>
+                      )}
                     </div>
 
                     <div className='text-left sm:text-right'>
@@ -268,72 +223,6 @@ export function ProspekTabPenawaran({
                         ) || 'Dokumen Penawaran.pdf'
                       }
                     />
-                  )}
-
-                  {canEdit && (
-                    <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-t border-border/60 pt-3'>
-                      <div className='flex items-center gap-2'>
-                        <span className='text-xs font-medium text-muted-foreground shrink-0'>
-                          Status:
-                        </span>
-                        <FilterSelectInput
-                          aria-label={`Ubah status penawaran ${item.no_penawaran}`}
-                          options={PENAWARAN_STATUS_OPTIONS.map((opt) => ({
-                            value: opt.value,
-                            label: opt.label,
-                          }))}
-                          value={item.status}
-                          isDisabled={isBusy}
-                          onChange={(val) =>
-                            handleStatusChange(item, val as StatusPenawaran)
-                          }
-                          className='w-36'
-                          triggerClassName='h-8 rounded-lg text-xs font-medium'
-                        />
-                      </div>
-
-                      <div className='flex flex-wrap items-center gap-1.5'>
-                        {item.status === 'draft' && (
-                          <Button
-                            type='button'
-                            size='sm'
-                            variant='outline'
-                            disabled={isBusy}
-                            onClick={() => handleStatusChange(item, 'dikirim')}
-                            className='h-8 gap-1.5 rounded-lg border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 text-xs font-semibold cursor-pointer'
-                          >
-                            <Send className='size-3' />
-                            Tandai Dikirim
-                          </Button>
-                        )}
-                        {item.status === 'dikirim' && (
-                          <>
-                            <Button
-                              type='button'
-                              size='sm'
-                              variant='outline'
-                              disabled={isBusy}
-                              onClick={() => handleStatusChange(item, 'disetujui')}
-                              className='h-8 gap-1.5 rounded-lg border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold cursor-pointer'
-                            >
-                              <Check className='size-3.5' />
-                              Setujui
-                            </Button>
-                            <Button
-                              type='button'
-                              size='sm'
-                              variant='outline'
-                              disabled={isBusy}
-                              onClick={() => handleStatusChange(item, 'ditolak')}
-                              className='h-8 gap-1.5 rounded-lg border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold cursor-pointer'
-                            >
-                              <X className='size-3.5' />
-                              Tolak
-                            </Button>
-                          </>
-                        )}
-                      </div>
-                    </div>
                   )}
                 </CardContent>
               </Card>

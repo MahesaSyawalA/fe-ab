@@ -1,5 +1,3 @@
-import type { StatusPenawaran } from '@/types/offer.types';
-
 /** Masa berlaku standar surat penawaran: 30 hari (1 bulan) inklusif hari ke-30. */
 export const PENAWARAN_VALIDITY_DAYS = 30;
 
@@ -18,47 +16,6 @@ export interface PenawaranValidityInfo {
   expiryDate: Date;
   badgeClass: string;
 }
-
-export interface PenawaranStatusConfigItem {
-  value: StatusPenawaran;
-  label: string;
-  badgeClass: string;
-  dotClass: string;
-}
-
-export const PENAWARAN_STATUS_CONFIG: Record<StatusPenawaran, PenawaranStatusConfigItem> = {
-  draft: {
-    value: 'draft',
-    label: 'Draft',
-    badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
-    dotClass: 'bg-slate-500',
-  },
-  dikirim: {
-    value: 'dikirim',
-    label: 'Dikirim',
-    badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
-    dotClass: 'bg-sky-500',
-  },
-  disetujui: {
-    value: 'disetujui',
-    label: 'Disetujui',
-    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    dotClass: 'bg-emerald-500',
-  },
-  ditolak: {
-    value: 'ditolak',
-    label: 'Ditolak',
-    badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
-    dotClass: 'bg-rose-500',
-  },
-};
-
-export const PENAWARAN_STATUS_OPTIONS: PenawaranStatusConfigItem[] = [
-  PENAWARAN_STATUS_CONFIG.draft,
-  PENAWARAN_STATUS_CONFIG.dikirim,
-  PENAWARAN_STATUS_CONFIG.disetujui,
-  PENAWARAN_STATUS_CONFIG.ditolak,
-];
 
 const MS_PER_DAY = 86_400_000;
 
@@ -152,8 +109,4 @@ export function getPenawaranValidity(
     expiryDate,
     badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   };
-}
-
-export function isPenawaranActiveForValidity(status: StatusPenawaran): boolean {
-  return status === 'draft' || status === 'dikirim';
 }
