@@ -81,8 +81,6 @@ export function KanbanPipelineCard({
     return Math.min(100, Math.max(0, Math.round((rev / total) * 100)));
   }, [totalRevenueLabel, totalPipelineLabel]);
 
-  const targetClamped = Math.min(100, Math.max(0, targetPercentage));
-
   return (
     <Card className='rounded-2xl border-0 bg-linear-to-r from-[#1D4ED8] via-[#2563EB] to-[#3B82F6] py-0 text-white shadow-sm ring-0'>
       <CardContent className='p-4 sm:p-5 lg:px-6 lg:py-5'>
@@ -95,7 +93,7 @@ export function KanbanPipelineCard({
           <div className='flex items-start justify-between gap-2 lg:hidden'>
             <div className='flex flex-col gap-0.5'>
               <span className='text-xs sm:text-sm font-medium text-white/90'>
-                Estimasi pipeline aktif
+                Sisa pipeline
               </span>
               {isLoading ? (
                 <Skeleton className='h-7 sm:h-8 w-36 rounded-lg bg-white/20' />
@@ -118,11 +116,11 @@ export function KanbanPipelineCard({
                 <Skeleton className='h-6 w-24 rounded-full bg-white/20' />
               ) : (
                 <Badge className='h-6 rounded-full border-0 bg-white/20 px-3 text-[11px] sm:text-xs font-medium text-white hover:bg-white/25'>
-                  {activeTicketsCount} tiket aktif
+                  {activeTicketsCount} tiket
                 </Badge>
               )}
               <span className='text-xs sm:text-sm font-normal text-white/90'>
-                Target bulan ini {targetPercentage}%
+                {targetPercentage}% tiket won
               </span>
             </div>
           </div>
@@ -136,12 +134,12 @@ export function KanbanPipelineCard({
             <div className='flex flex-col gap-1.5'>
               <div className='flex items-center gap-1.5'>
                 <span className='text-xs sm:text-sm font-medium text-white/90'>
-                  Pendapatan Terealisasi
+                  Revenue (PO & Won)
                 </span>
                 <PipelineInfoTooltip
-                  label='Informasi pendapatan terealisasi'
-                  title='Pendapatan terealisasi'
-                  description='Total nilai tiket yang sudah selesai dan masuk sebagai pendapatan. Angka setelah "dari" adalah nilai semua tiket aktif, dan garis putih menandai target bulan ini.'
+                  label='Informasi revenue'
+                  title='Revenue (PO & won)'
+                  description='Revenue dari tiket yang sudah masuk PO atau won. Sisa pipeline adalah estimasi nilai tiket lain yang tidak lost. Bar menunjukkan porsi revenue dari gabungan keduanya.'
                 />
               </div>
 
@@ -153,7 +151,7 @@ export function KanbanPipelineCard({
                     {totalRevenueLabel}
                   </span>
                   <span className='text-xs sm:text-sm font-medium text-white/90 tabular-nums'>
-                    dari {totalPipelineLabel}
+                    · sisa pipeline {totalPipelineLabel}
                   </span>
                 </div>
               )}
@@ -164,11 +162,6 @@ export function KanbanPipelineCard({
                 className='h-full rounded-full bg-emerald-400 transition-all duration-300'
                 style={{ width: `${realizedPercent}%` }}
               />
-              <span
-                aria-hidden
-                className='absolute top-1/2 h-3.5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-xs'
-                style={{ left: `${targetClamped}%` }}
-              />
             </div>
 
             <div className='flex items-center justify-between gap-2'>
@@ -176,11 +169,11 @@ export function KanbanPipelineCard({
                 <Skeleton className='h-6 w-24 rounded-full bg-white/20' />
               ) : (
                 <Badge className='h-6 rounded-full border-0 bg-white/20 px-3 text-[11px] sm:text-xs font-medium text-white hover:bg-white/25'>
-                  {activeTicketsCount} tiket aktif
+                  {activeTicketsCount} tiket
                 </Badge>
               )}
               <span className='text-xs font-normal text-white/90 whitespace-nowrap'>
-                Target bulan ini {targetPercentage}%
+                {targetPercentage}% tiket won
               </span>
             </div>
           </div>
