@@ -9,6 +9,7 @@ import type {
   RiwayatTahapWithDetails,
 } from './stage-history.types';
 import type { Penawaran } from './offer.types';
+import type { PurchaseOrder } from './purchase-order.types';
 
 export type TiketStatus = 'open' | 'won' | 'lost';
 export type TiketPrioritas = 'rendah' | 'sedang' | 'tinggi';
@@ -29,6 +30,8 @@ export interface Tiket {
   tanggal_penawaran_awal: Date | string | null;
   tanggal_closing: Date | string | null;
   alasan_lost: string | null;
+  harga_final: number | null;
+  catatan_harga_final: string | null;
   created_at: Date | string;
   updated_at: Date | string;
 }
@@ -59,6 +62,7 @@ export interface TiketWithDetails extends Tiket {
   aktivitas_list?: AktivitasWithDetails[];
   riwayat_list?: RiwayatTahapWithDetails[];
   penawaran_list?: Penawaran[];
+  purchase_order_list?: PurchaseOrder[];
   durasi_siklus_hari?: number | null;
   jumlah_penawaran?: number;
   nilai_revenue?: number | null;
@@ -104,6 +108,8 @@ export interface CreateTiketInput {
   tanggal_penawaran_awal?: string | Date | null;
   tanggal_closing?: string | Date | null;
   alasan_lost?: string | null;
+  harga_final?: number | null;
+  catatan_harga_final?: string | null;
   tanggal_dokumen?: string | Date | null;
 }
 
@@ -122,5 +128,7 @@ export interface UpdateTiketInput {
   tanggal_penawaran_awal?: string | Date | null;
   tanggal_closing?: string | Date | null;
   alasan_lost?: string | null;
+  harga_final?: number | null;
+  catatan_harga_final?: string | null;
   tanggal_dokumen?: string | Date | null;
 }

@@ -30,8 +30,8 @@ export function KanbanBoardView({ role, basePath }: KanbanBoardViewProps) {
   const { pendingStageMove, drawerMode, targetStageForAction } = board;
 
   const isAdminRole = role === 'admin';
-  const canCreateColumn =
-    role === 'manager' || role === 'director' || role === 'admin';
+  const canCreateColumn = role === 'manager' || role === 'director';
+  const showTeamContributions = role !== 'sales';
 
   return (
     <div className='relative flex w-full max-w-full min-w-0 flex-col gap-3.5 pb-20'>
@@ -80,7 +80,7 @@ export function KanbanBoardView({ role, basePath }: KanbanBoardViewProps) {
           totalRevenueLabel={board.totalRevenueLabel}
           activeTicketsCount={board.activeTicketsCount}
           targetPercentage={board.targetPercentage}
-          showTeamContributions={canCreateColumn}
+          showTeamContributions={showTeamContributions}
           teamContributions={board.teamContributions}
           squadLabel={board.squadLabel}
           isLoading={board.isLoading}

@@ -2,7 +2,10 @@ import { api } from '@/lib/axios';
 import type { ApiResponse } from '@/types/api.types';
 import type {
   AnalyticsParams,
+  KunjunganPerOutletItem,
   PerformaSales,
+  RekapOutletKunjunganClosingResponse,
+  SalesTopClosingOutletItem,
   SiklusPenjualan,
   TopSpenderItem,
 } from '@/types/analytics.types';
@@ -19,4 +22,10 @@ export const analyticsService = {
     fetchAnalytics<PerformaSales>('performa-sales', params),
   getTopSpenders: (params: AnalyticsParams) =>
     fetchAnalytics<TopSpenderItem[]>('top-spenders', params),
+  getKunjunganPerOutlet: (params: AnalyticsParams) =>
+    fetchAnalytics<KunjunganPerOutletItem[]>('kunjungan-per-outlet', params),
+  getSalesClosingOutlet: (params: AnalyticsParams) =>
+    fetchAnalytics<SalesTopClosingOutletItem[]>('sales-closing-outlet', params),
+  getRekapOutletKunjunganClosing: (params: AnalyticsParams) =>
+    fetchAnalytics<RekapOutletKunjunganClosingResponse>('rekap-outlet-kunjungan-closing', params),
 };

@@ -5,6 +5,7 @@ import { Modal } from '@heroui/react';
 import { guardPopupDismiss } from '@/lib/utils';
 import {
   NegotiationBodyContent,
+  NegotiationFooterActions,
   ProspekNegotiationDrawerProps,
   useNegotiationDrawerState,
 } from './negotiation-content';
@@ -19,7 +20,7 @@ export function ProspekNegotiationModal(props: ProspekNegotiationDrawerProps) {
       variant='blur'
     >
       <Modal.Container>
-        <Modal.Dialog className='sm:max-w-md flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl p-0'>
+        <Modal.Dialog className='sm:max-w-md max-h-[90vh] flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl p-0'>
           <Modal.CloseTrigger className='text-secondary-foreground' />
           <Modal.Header className='shrink-0 flex flex-col gap-1 px-6 pt-5 pb-3 text-left items-start'>
             <Modal.Heading className='text-sm sm:text-base font-bold text-foreground text-left'>
@@ -31,14 +32,19 @@ export function ProspekNegotiationModal(props: ProspekNegotiationDrawerProps) {
               </p>
             )}
           </Modal.Header>
-          <Modal.Body className='px-6 pb-6 pt-1'>
+          <Modal.Body className='no-scrollbar flex-1 min-h-0 overflow-y-auto px-6 pb-4 pt-1'>
             <NegotiationBodyContent
               ticket={props.ticket}
               currentStatus={props.currentStatus}
-              isSubmitting={props.isSubmitting}
               state={state}
             />
           </Modal.Body>
+          <Modal.Footer className='shrink-0 border-t border-border/70 bg-card px-6 py-4'>
+            <NegotiationFooterActions
+              isSubmitting={props.isSubmitting}
+              state={state}
+            />
+          </Modal.Footer>
         </Modal.Dialog>
       </Modal.Container>
     </Modal.Backdrop>

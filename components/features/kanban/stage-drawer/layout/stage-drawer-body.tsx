@@ -103,10 +103,15 @@ export function StageDrawerBody({ mode, stageType, form }: StageDrawerBodyProps)
 
       {stageType === 'revenue' && (
         <StageFormRevenue
+          estimasiNilai={form.estimasiNilai}
           statusClosing={form.statusClosing}
           onStatusClosingChange={form.setStatusClosing}
           realisasiRevenue={form.realisasiRevenue}
           onRealisasiRevenueChange={form.setRealisasiRevenue}
+          catatanHargaFinal={form.catatanHargaFinal}
+          onCatatanHargaFinalChange={form.setCatatanHargaFinal}
+          wonReasonTouched={form.wonReasonTouched}
+          onWonReasonTouchedChange={form.setWonReasonTouched}
           lostReasonCategory={form.lostReasonCategory}
           onLostReasonCategoryChange={form.setLostReasonCategory}
           lostReasonDetail={form.lostReasonDetail}

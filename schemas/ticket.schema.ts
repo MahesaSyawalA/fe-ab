@@ -54,6 +54,20 @@ export const createTicketSchema = z.object({
     })
     .nullable()
     .optional(),
+  harga_final: z.coerce
+    .number({ message: 'Harga final harus berupa angka' })
+    .positive({ message: 'Harga final harus bernilai positif' })
+    .nullable()
+    .optional(),
+  catatan_harga_final: z
+    .string()
+    .trim()
+    .max(1000, { message: 'Catatan harga final maksimal 1000 karakter' })
+    .refine((val) => !hasDangerousXssPattern(val), {
+      message: 'Catatan harga final mengandung karakter tidak valid',
+    })
+    .nullable()
+    .optional(),
 });
 
 export const updateTicketSchema = createTicketSchema.partial();

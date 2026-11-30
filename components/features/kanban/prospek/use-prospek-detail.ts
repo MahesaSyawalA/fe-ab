@@ -18,12 +18,19 @@ import {
   useCreateAktivitasMutation,
   useCreateBuktiKunjunganMutation,
   useCreateEvidenceMutation,
+  useUpdatePurchaseOrderMutation,
 } from '@/hooks/queries/use-kanban-query';
 import { getErrorMessage } from '@/lib/axios';
 import { normalizeRole } from '@/lib/rbac';
+import { formatFullRupiah } from '@/lib/utils';
 import { detectFileType } from '../stage-drawer/types';
 import { normalizeAudioFile } from '@/lib/file-validation';
 import type { StageActivityDrawerProps } from '../stage-activity-drawer';
+import {
+  resolveActivePurchaseOrder,
+  type EditPoSubmitPayload,
+} from './detail/edit-po/edit-po-content';
+import type { WonNegotiationPayload } from './detail/negotiation/negotiation-content';
 import type { DetailTab, NegotiationResult, ProspekDetailViewProps } from './types';
 
 export function useProspekDetail({
@@ -35,7 +42,9 @@ export function useProspekDetail({
   const { data: session } = useSession();
   const { addActivity, moveTicketToStage, updateTicket, removeTicket } = useKanbanStore();
   const normalizedRole = normalizeRole(session?.user?.role);
-  const canDeleteTicket = normalizedRole !== 'director';
+  const isAdminRole = normalizedRole === 'admin';
+  const canEditTicket = !isAdminRole;
+  const canDeleteTicket = normalizedRole !== 'director' && !isAdminRole;
 
   const ticketId = propTicketId || propTicket?.id_tiket || '';
   const [isTicketDeleted, setIsTicketDeleted] = React.useState(false);
@@ -81,12 +90,14 @@ export function useProspekDetail({
   const createAktivitasMutation = useCreateAktivitasMutation();
   const createBuktiKunjunganMutation = useCreateBuktiKunjunganMutation();
   const createEvidenceMutation = useCreateEvidenceMutation();
+  const updatePoMutation = useUpdatePurchaseOrderMutation(ticketId);
 
   const [isDeleteOpen, setIsDeleteOpen] = React.useState(false);
 
   const [activeTab, setActiveTab] = React.useState<DetailTab>('info');
   const [activityDrawerOpen, setActivityDrawerOpen] = React.useState(false);
   const [negotiationDrawerOpen, setNegotiationDrawerOpen] = React.useState(false);
+  const [editPoDrawerOpen, setEditPoDrawerOpen] = React.useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = React.useState(false);
   const [isSubmittingActivity, setIsSubmittingActivity] = React.useState(false);
 
@@ -100,10 +111,79 @@ export function useProspekDetail({
   }, [stages, ticket]);
 
   const stageLabel = currentStage?.nama_tahap ?? 'Tahap Prospek';
+  const canEditPo = Boolean(
+    canEditTicket &&
+      ticket &&
+      ticket.status === 'open' &&
+      currentStage?.jenis_tahap === 'po' &&
+      resolveActivePurchaseOrder(ticket),
+  );
+
+  const handleUpdatePo = async ({
+    idPo,
+    noPo,
+    previousValue,
+    newValue,
+    catatan,
+  }: EditPoSubmitPayload) => {
+    if (!ticket) return;
+    try {
+      await updatePoMutation.mutateAsync({
+        id: idPo,
+        payload: {
+          nilai_po: newValue,
+          nilai_revenue: newValue,
+        },
+      });
+
+      if (catatan) {
+        const noteText = `Perubahan nilai PO (${noPo}): ${formatFullRupiah(previousValue)} → ${formatFullRupiah(newValue)}. Catatan: ${catatan}`;
+        await createAktivitasMutation
+          .mutateAsync({
+            id_user: session?.user?.id_user || ticket.id_user,
+            id_tiket: ticket.id_tiket,
+            tanggal: new Date().toISOString(),
+            catatan: noteText,
+            jenis_kegiatan: 'po',
+          })
+          .catch(() => null);
+      }
+
+      updateTicket(ticket.id_tiket, {
+        nilai_revenue: newValue,
+        ...(ticket.purchase_order_list && {
+          purchase_order_list: ticket.purchase_order_list.map((po) =>
+            po.id_po === idPo
+              ? { ...po, nilai_po: newValue, nilai_revenue: newValue }
+              : po,
+          ),
+        }),
+      });
+
+      toast.success('Nilai PO Diperbarui', {
+        description: React.createElement(
+          'span',
+          { className: 'text-xs sm:text-sm text-secondary-foreground leading-relaxed' },
+          `Nilai PO ${noPo} berhasil diperbarui menjadi ${formatFullRupiah(newValue)}.`,
+        ),
+      });
+      setEditPoDrawerOpen(false);
+      refetch();
+    } catch (err: unknown) {
+      toast.danger('Gagal Mengubah Nilai PO', {
+        description: React.createElement(
+          'span',
+          { className: 'text-xs sm:text-sm text-secondary-foreground leading-relaxed' },
+          getErrorMessage(err) || 'Terjadi kesalahan sistem saat memperbarui nilai PO.',
+        ),
+      });
+    }
+  };
 
   const handleNegotiationResult = async (
     result: NegotiationResult,
     alasanLost?: string | null,
+    wonData?: WonNegotiationPayload | null,
   ) => {
     if (!ticket) return;
 
@@ -116,6 +196,9 @@ export function useProspekDetail({
     const newStatus =
       result === 'won' ? 'won' : result === 'lost' ? 'lost' : 'open';
     const nextAlasanLost = result === 'lost' ? (alasanLost ?? null) : null;
+    const nextHargaFinal = result === 'won' ? (wonData?.hargaFinal ?? null) : null;
+    const nextCatatanHargaFinal =
+      result === 'won' ? (wonData?.catatanHargaFinal ?? null) : null;
 
     try {
       await moveTicketMutation.mutateAsync({
@@ -125,11 +208,15 @@ export function useProspekDetail({
           status: newStatus,
           tanggal_closing: result !== 'negosiasi' ? new Date().toISOString() : null,
           alasan_lost: nextAlasanLost,
+          harga_final: nextHargaFinal,
+          catatan_harga_final: nextCatatanHargaFinal,
         },
         catatan:
           result === 'lost' && nextAlasanLost
             ? `Hasil negosiasi: LOST (${nextAlasanLost}) dicatat oleh Sales.`
-            : `Hasil negosiasi: ${result.toUpperCase()} dicatat oleh Sales.`,
+            : result === 'won' && nextCatatanHargaFinal
+              ? `Hasil negosiasi: WON (${nextCatatanHargaFinal}) dicatat oleh Sales.`
+              : `Hasil negosiasi: ${result.toUpperCase()} dicatat oleh Sales.`,
       });
 
       if (result === 'negosiasi') {
@@ -137,12 +224,16 @@ export function useProspekDetail({
         updateTicket(ticket.id_tiket, {
           status: newStatus,
           alasan_lost: null,
+          harga_final: null,
+          catatan_harga_final: null,
         });
       } else {
         updateTicket(ticket.id_tiket, {
           status: newStatus,
           id_tahap: targetStageObj.id_tahap,
           alasan_lost: nextAlasanLost,
+          harga_final: nextHargaFinal,
+          catatan_harga_final: nextCatatanHargaFinal,
         });
       }
 
@@ -321,18 +412,24 @@ export function useProspekDetail({
     setActivityDrawerOpen,
     negotiationDrawerOpen,
     setNegotiationDrawerOpen,
+    editPoDrawerOpen,
+    setEditPoDrawerOpen,
     isEditModalOpen,
     setIsEditModalOpen,
     isDeleteOpen,
     setIsDeleteOpen,
+    canEditTicket,
     canDeleteTicket,
+    canEditPo,
     isDeletingTicket: deleteTicketMutation.isPending,
+    isUpdatingPo: updatePoMutation.isPending,
     isTicketDeleted,
     isSubmittingActivity,
     isTicketLoading,
     isError,
     refetch,
     handleNegotiationResult,
+    handleUpdatePo,
     handleConfirmActivity,
     handleDeleteTicket,
   };

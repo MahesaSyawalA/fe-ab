@@ -19,6 +19,10 @@ import type {
 } from '@/types/activity.types';
 import type { BuktiKunjungan } from '@/types/visit-proof.types';
 import type { Penawaran, UpdatePenawaranInput } from '@/types/offer.types';
+import type {
+  PurchaseOrder,
+  UpdatePurchaseOrderInput,
+} from '@/types/purchase-order.types';
 
 export interface KanbanBoardData {
   stages: (KanbanStageColumn | TahapKanban)[];
@@ -68,6 +72,8 @@ const STAGE_TICKET_FIELDS = [
   'tanggal_penawaran_awal',
   'kebutuhan_pelanggan',
   'alasan_lost',
+  'harga_final',
+  'catatan_harga_final',
 ] as const;
 
 function pickStageTicketFields(updates: Partial<TiketWithDetails> = {}) {
@@ -310,6 +316,17 @@ export const kanbanService = {
     payload: UpdatePenawaranInput
   ): Promise<ApiResponse<Penawaran>> {
     const response = await api.patch<ApiResponse<Penawaran>>(`/penawaran/${id}`, payload);
+    return response.data;
+  },
+
+  async updatePurchaseOrder(
+    id: string,
+    payload: UpdatePurchaseOrderInput
+  ): Promise<ApiResponse<PurchaseOrder>> {
+    const response = await api.patch<ApiResponse<PurchaseOrder>>(
+      `/purchase-order/${id}`,
+      payload,
+    );
     return response.data;
   },
 };

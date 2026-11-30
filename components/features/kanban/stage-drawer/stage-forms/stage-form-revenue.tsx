@@ -5,13 +5,21 @@ import { CheckCircle2, XCircle } from 'lucide-react';
 import { Label } from '@heroui/react';
 import { cn } from '@/lib/utils';
 import { LostReasonFields } from '@/components/features/kanban/shared/lost-reason-fields';
-import { StageCurrencyInput } from '../inputs';
+import {
+  WonPriceFields,
+  parseCurrencyDigits,
+} from '@/components/features/kanban/shared/won-price-fields';
 
 export interface StageFormRevenueProps {
+  estimasiNilai?: number | string;
   statusClosing: 'won' | 'lost';
   onStatusClosingChange: (val: 'won' | 'lost') => void;
   realisasiRevenue: string;
   onRealisasiRevenueChange: (val: string) => void;
+  catatanHargaFinal: string;
+  onCatatanHargaFinalChange: (val: string) => void;
+  wonReasonTouched?: boolean;
+  onWonReasonTouchedChange?: (val: boolean) => void;
   lostReasonCategory: string;
   onLostReasonCategoryChange: (val: string) => void;
   lostReasonDetail: string;
@@ -21,10 +29,15 @@ export interface StageFormRevenueProps {
 }
 
 export function StageFormRevenue({
+  estimasiNilai,
   statusClosing,
   onStatusClosingChange,
   realisasiRevenue,
   onRealisasiRevenueChange,
+  catatanHargaFinal,
+  onCatatanHargaFinalChange,
+  wonReasonTouched,
+  onWonReasonTouchedChange,
   lostReasonCategory,
   onLostReasonCategoryChange,
   lostReasonDetail,
@@ -147,6 +160,18 @@ export function StageFormRevenue({
         </div>
       </div>
 
+      {statusClosing === 'won' && (
+        <WonPriceFields
+          estimasiNilai={parseCurrencyDigits(estimasiNilai)}
+          hargaFinal={realisasiRevenue}
+          onHargaFinalChange={onRealisasiRevenueChange}
+          catatanHargaFinal={catatanHargaFinal}
+          onCatatanHargaFinalChange={onCatatanHargaFinalChange}
+          touched={wonReasonTouched}
+          onTouchedChange={onWonReasonTouchedChange}
+        />
+      )}
+
       {statusClosing === 'lost' && (
         <div className='rounded-xl border border-rose-200/80 bg-rose-50/30 p-3 dark:border-rose-900/50 dark:bg-rose-950/15'>
           <LostReasonFields
@@ -159,17 +184,6 @@ export function StageFormRevenue({
           />
         </div>
       )}
-
-      <StageCurrencyInput
-        label='Nilai Revenue'
-        name='realisasiRevenue'
-        isRequired
-        value={realisasiRevenue}
-        onChange={onRealisasiRevenueChange}
-        placeholder='45.000.000'
-        prefix='RP'
-        prefixClassName='text-primary font-bold'
-      />
     </div>
   );
 }

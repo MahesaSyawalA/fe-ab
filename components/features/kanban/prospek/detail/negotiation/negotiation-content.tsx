@@ -9,14 +9,23 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cn, formatCompactRupiah } from '@/lib/utils';
+import { cn, formatCompactRupiah, formatNumberInput } from '@/lib/utils';
 import type { TiketStatus, TiketWithDetails } from '@/types/ticket.types';
 import {
   LostReasonFields,
   formatLostReason,
   parseLostReason,
 } from '../../../shared/lost-reason-fields';
+import {
+  WonPriceFields,
+  parseCurrencyDigits,
+} from '../../../shared/won-price-fields';
 import type { NegotiationResult } from '../../types';
+
+export interface WonNegotiationPayload {
+  hargaFinal: number;
+  catatanHargaFinal: string;
+}
 
 export interface ProspekNegotiationDrawerProps {
   open: boolean;
@@ -24,7 +33,11 @@ export interface ProspekNegotiationDrawerProps {
   ticket: TiketWithDetails;
   currentStatus?: TiketStatus;
   isSubmitting?: boolean;
-  onSelect: (result: NegotiationResult, alasanLost?: string | null) => void | Promise<void>;
+  onSelect: (
+    result: NegotiationResult,
+    alasanLost?: string | null,
+    wonData?: WonNegotiationPayload | null,
+  ) => void | Promise<void>;
 }
 
 export type NegotiationStep = 'select' | 'lost-reason';
@@ -43,6 +56,11 @@ export function useNegotiationDrawerState({
     [ticket.alasan_lost],
   );
 
+  const initialHargaFinal = React.useMemo(() => {
+    const initialVal = ticket.harga_final ?? ticket.nilai_revenue ?? ticket.estimasi_nilai;
+    return initialVal ? formatNumberInput(initialVal) : '';
+  }, [ticket.harga_final, ticket.nilai_revenue, ticket.estimasi_nilai]);
+
   const [step, setStep] = React.useState<NegotiationStep>('select');
   const [selectedOption, setSelectedOption] = React.useState<NegotiationResult>(
     currentStatus === 'won' ? 'negosiasi' : 'won',
@@ -50,6 +68,11 @@ export function useNegotiationDrawerState({
   const [lostCategory, setLostCategory] = React.useState(initialParsed.category || '');
   const [lostDetail, setLostDetail] = React.useState(initialParsed.detail || '');
   const [lostTouched, setLostTouched] = React.useState(false);
+  const [hargaFinal, setHargaFinal] = React.useState(initialHargaFinal);
+  const [catatanHargaFinal, setCatatanHargaFinal] = React.useState(
+    ticket.catatan_harga_final || '',
+  );
+  const [wonTouched, setWonTouched] = React.useState(false);
 
   const resetForm = React.useCallback(() => {
     setStep('select');
@@ -58,7 +81,10 @@ export function useNegotiationDrawerState({
     setLostCategory(parsed.category || '');
     setLostDetail(parsed.detail || '');
     setLostTouched(false);
-  }, [currentStatus, ticket.alasan_lost]);
+    setHargaFinal(initialHargaFinal);
+    setCatatanHargaFinal(ticket.catatan_harga_final || '');
+    setWonTouched(false);
+  }, [currentStatus, ticket.alasan_lost, ticket.catatan_harga_final, initialHargaFinal]);
 
   const handleOpenChange = React.useCallback(
     (nextOpen: boolean) => {
@@ -75,19 +101,32 @@ export function useNegotiationDrawerState({
     handleOpenChange(false);
   }, [isSubmitting, handleOpenChange]);
 
+  const parsedHargaFinal = parseCurrencyDigits(hargaFinal);
+  const isWonFormValid =
+    parsedHargaFinal > 0 && catatanHargaFinal.trim().length > 0;
+
   const handleContinueSelect = async () => {
     if (selectedOption === 'lost') {
       setStep('lost-reason');
       return;
     }
-    await onSelect(selectedOption, null);
+    if (selectedOption === 'won') {
+      setWonTouched(true);
+      if (!isWonFormValid) return;
+      await onSelect('won', null, {
+        hargaFinal: parsedHargaFinal,
+        catatanHargaFinal: catatanHargaFinal.trim(),
+      });
+      return;
+    }
+    await onSelect(selectedOption, null, null);
   };
 
   const handleConfirmLost = async () => {
     setLostTouched(true);
     if (!lostCategory || !lostDetail.trim()) return;
     const formatted = formatLostReason(lostCategory, lostDetail);
-    await onSelect('lost', formatted);
+    await onSelect('lost', formatted, null);
   };
 
   const isLostFormValid = Boolean(lostCategory && lostDetail.trim().length > 0);
@@ -119,6 +158,13 @@ export function useNegotiationDrawerState({
     lostTouched,
     setLostTouched,
     isLostFormValid,
+    hargaFinal,
+    setHargaFinal,
+    catatanHargaFinal,
+    setCatatanHargaFinal,
+    wonTouched,
+    setWonTouched,
+    isWonFormValid,
     headerTitle,
     headerSubtitle,
     handleOpenChange,
@@ -128,7 +174,7 @@ export function useNegotiationDrawerState({
   };
 }
 
-function TicketMiniSummary({ ticket }: { ticket: TiketWithDetails }) {
+export function TicketMiniSummary({ ticket }: { ticket: TiketWithDetails }) {
   return (
     <div className='flex items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 px-3.5 py-2.5'>
       <div className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary'>
@@ -237,14 +283,12 @@ function NegotiationOptionCard({
 interface NegotiationBodyContentProps {
   ticket: TiketWithDetails;
   currentStatus?: TiketStatus;
-  isSubmitting?: boolean;
   state: ReturnType<typeof useNegotiationDrawerState>;
 }
 
 export function NegotiationBodyContent({
   ticket,
   currentStatus,
-  isSubmitting = false,
   state,
 }: NegotiationBodyContentProps) {
   if (state.step === 'select') {
@@ -300,25 +344,17 @@ export function NegotiationBodyContent({
           />
         </div>
 
-        <div className='mt-1 grid grid-cols-2 gap-3 w-full sm:flex sm:justify-end sm:items-center sm:gap-2.5'>
-          <Button
-            type='button'
-            variant='outline'
-            disabled={isSubmitting}
-            onClick={state.handleClose}
-            className='h-10 sm:h-9 w-full sm:w-28 rounded-md text-xs text-foreground font-semibold cursor-pointer border-border bg-card shadow-none hover:bg-muted/50'
-          >
-            Batal
-          </Button>
-          <Button
-            type='button'
-            disabled={isSubmitting}
-            onClick={state.handleContinueSelect}
-            className='h-10 sm:h-9 w-full sm:w-auto sm:min-w-[130px] sm:px-5 rounded-md text-xs font-semibold text-white shadow-sm bg-primary-default hover:bg-primary-hover active:bg-primary data-[pressed=true]:bg-primary transition-all cursor-pointer disabled:opacity-50'
-          >
-            {isSubmitting ? 'Menyimpan...' : 'Lanjutkan'}
-          </Button>
-        </div>
+        {state.selectedOption === 'won' && currentStatus !== 'won' && (
+          <WonPriceFields
+            estimasiNilai={ticket.estimasi_nilai}
+            hargaFinal={state.hargaFinal}
+            onHargaFinalChange={state.setHargaFinal}
+            catatanHargaFinal={state.catatanHargaFinal}
+            onCatatanHargaFinalChange={state.setCatatanHargaFinal}
+            touched={state.wonTouched}
+            onTouchedChange={state.setWonTouched}
+          />
+        )}
       </div>
     );
   }
@@ -342,26 +378,49 @@ export function NegotiationBodyContent({
         touched={state.lostTouched}
         onTouchedChange={state.setLostTouched}
       />
+    </div>
+  );
+}
 
-      <div className='mt-1 grid grid-cols-2 gap-3 w-full sm:flex sm:justify-end sm:items-center sm:gap-2.5'>
-        <Button
-          type='button'
-          variant='outline'
-          disabled={isSubmitting}
-          onClick={state.handleClose}
-          className='h-10 sm:h-9 w-full sm:w-28 rounded-md text-xs text-foreground font-semibold cursor-pointer border-border bg-card shadow-none hover:bg-muted/50'
-        >
-          Batal
-        </Button>
-        <Button
-          type='button'
-          disabled={!state.isLostFormValid || isSubmitting}
-          onClick={state.handleConfirmLost}
-          className='h-10 sm:h-9 w-full sm:w-auto sm:min-w-[130px] sm:px-5 rounded-md bg-destructive hover:bg-destructive/90 active:bg-destructive text-xs font-semibold text-white shadow-sm cursor-pointer disabled:opacity-50'
-        >
-          {isSubmitting ? 'Menyimpan...' : 'Tandai Lost'}
-        </Button>
-      </div>
+interface NegotiationFooterActionsProps {
+  isSubmitting?: boolean;
+  state: ReturnType<typeof useNegotiationDrawerState>;
+}
+
+export function NegotiationFooterActions({
+  isSubmitting = false,
+  state,
+}: NegotiationFooterActionsProps) {
+  const isLostStep = state.step === 'lost-reason';
+
+  return (
+    <div className='grid grid-cols-2 gap-3 w-full sm:flex sm:justify-end sm:items-center sm:gap-2.5'>
+      <Button
+        type='button'
+        variant='outline'
+        disabled={isSubmitting}
+        onClick={state.handleClose}
+        className='h-10 sm:h-9 w-full sm:w-28 rounded-md text-xs text-foreground font-semibold cursor-pointer border-border bg-card shadow-none hover:bg-muted/50'
+      >
+        Batal
+      </Button>
+      <Button
+        type='button'
+        disabled={isSubmitting || (isLostStep && !state.isLostFormValid)}
+        onClick={isLostStep ? state.handleConfirmLost : state.handleContinueSelect}
+        className={cn(
+          'h-10 sm:h-9 w-full sm:w-auto sm:min-w-[130px] sm:px-5 rounded-md text-xs font-semibold text-white shadow-sm cursor-pointer disabled:opacity-50 transition-all',
+          isLostStep
+            ? 'bg-destructive hover:bg-destructive/90 active:bg-destructive'
+            : 'bg-primary-default hover:bg-primary-hover active:bg-primary data-[pressed=true]:bg-primary',
+        )}
+      >
+        {isSubmitting
+          ? 'Menyimpan...'
+          : isLostStep
+            ? 'Tandai Lost'
+            : 'Lanjutkan'}
+      </Button>
     </div>
   );
 }

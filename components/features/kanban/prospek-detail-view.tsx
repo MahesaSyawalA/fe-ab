@@ -12,6 +12,7 @@ import { StageActivityDrawer } from './stage-activity-drawer';
 import {
   ProspekActionsCard,
   ProspekDetailTabs,
+  ProspekEditPoDrawer,
   ProspekNegotiationDrawer,
   ProspekProgressCard,
   ProspekSummaryCard,
@@ -40,18 +41,24 @@ export function ProspekDetailView(props: ProspekDetailViewProps) {
     setActivityDrawerOpen,
     negotiationDrawerOpen,
     setNegotiationDrawerOpen,
+    editPoDrawerOpen,
+    setEditPoDrawerOpen,
     isEditModalOpen,
     setIsEditModalOpen,
     isDeleteOpen,
     setIsDeleteOpen,
+    canEditTicket,
     canDeleteTicket,
+    canEditPo,
     isDeletingTicket,
+    isUpdatingPo,
     isTicketDeleted,
     isSubmittingActivity,
     isTicketLoading,
     isError,
     refetch,
     handleNegotiationResult,
+    handleUpdatePo,
     handleConfirmActivity,
     handleDeleteTicket,
   } = useProspekDetail(props);
@@ -79,16 +86,18 @@ export function ProspekDetailView(props: ProspekDetailViewProps) {
         onBack={() => router.push(basePath)}
         rightAction={
           <div className='flex items-center gap-1.5'>
-            <Button
-              type='button'
-              variant='ghost'
-              size='icon-sm'
-              onClick={() => setIsEditModalOpen(true)}
-              className='size-8 rounded-full text-foreground hover:bg-muted cursor-pointer md:hidden'
-              aria-label='Edit Prospek'
-            >
-              <Pencil className='size-4' />
-            </Button>
+            {canEditTicket && (
+              <Button
+                type='button'
+                variant='ghost'
+                size='icon-sm'
+                onClick={() => setIsEditModalOpen(true)}
+                className='size-8 rounded-full text-foreground hover:bg-muted cursor-pointer md:hidden'
+                aria-label='Edit Prospek'
+              >
+                <Pencil className='size-4' />
+              </Button>
+            )}
 
             {canDeleteTicket && (
               <Button
@@ -103,16 +112,18 @@ export function ProspekDetailView(props: ProspekDetailViewProps) {
               </Button>
             )}
 
-            <Button
-              type='button'
-              variant='outline'
-              size='sm'
-              onClick={() => setIsEditModalOpen(true)}
-              className='hidden md:flex h-9 rounded-xl border-border bg-card text-foreground shadow-2xs hover:bg-secondary gap-1.5 px-3.5 cursor-pointer text-xs font-medium'
-            >
-              <Pencil className='size-3.5' />
-              <span>Edit Prospek</span>
-            </Button>
+            {canEditTicket && (
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                onClick={() => setIsEditModalOpen(true)}
+                className='hidden md:flex h-9 rounded-xl border-border bg-card text-foreground shadow-2xs hover:bg-secondary gap-1.5 px-3.5 cursor-pointer text-xs font-medium'
+              >
+                <Pencil className='size-3.5' />
+                <span>Edit Prospek</span>
+              </Button>
+            )}
 
             {canDeleteTicket && (
               <Button
@@ -139,9 +150,15 @@ export function ProspekDetailView(props: ProspekDetailViewProps) {
           />
 
           <div className='order-1 lg:order-2 lg:col-span-5 xl:col-span-4 flex flex-col gap-4 lg:sticky lg:top-20'>
-            <ProspekSummaryCard ticket={ticket} stageLabel={stageLabel} />
+            <ProspekSummaryCard
+              ticket={ticket}
+              stageLabel={stageLabel}
+              canEditPo={canEditPo}
+              onEditPo={() => setEditPoDrawerOpen(true)}
+            />
             <ProspekActionsCard
               status={ticket.status}
+              canEdit={canEditTicket}
               onNegotiate={() => setNegotiationDrawerOpen(true)}
               onAddActivity={() => setActivityDrawerOpen(true)}
             />
@@ -160,7 +177,7 @@ export function ProspekDetailView(props: ProspekDetailViewProps) {
               {activeTab === 'penawaran' && (
                 <ProspekTabPenawaran
                   ticket={ticket}
-                  canEdit={canDeleteTicket}
+                  canEdit={canEditTicket && canDeleteTicket}
                   isQuotationStage={currentStage?.jenis_tahap === 'quotation'}
                   onAddQuotation={() => setActivityDrawerOpen(true)}
                 />
@@ -169,56 +186,70 @@ export function ProspekDetailView(props: ProspekDetailViewProps) {
               {activeTab === 'aktivitas' && (
                 <ProspekTabAktivitas
                   ticket={ticket}
-                  canEdit={canDeleteTicket}
+                  canEdit={canEditTicket && canDeleteTicket}
                   onAdd={() => setActivityDrawerOpen(true)}
                 />
               )}
             </SurfaceCard>
           </div>
 
-          <div className='fixed bottom-0 inset-x-0 z-30 border-t border-border bg-background/85 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] backdrop-blur-md lg:hidden shadow-lg'>
-            <div className='mx-auto w-full max-w-lg'>
-              <Button
-                type='button'
-                onClick={() => setNegotiationDrawerOpen(true)}
-                className='h-11 w-full rounded-md bg-primary-default hover:bg-primary-hover active:bg-primary data-[pressed=true]:bg-primary text-xs font-semibold text-white shadow-sm disabled:opacity-50 transition-all cursor-pointer'
-              >
-                {ticket.status === 'won' || ticket.status === 'lost'
-                  ? 'Ubah Hasil Negosiasi'
-                  : 'Tentukan Hasil Negosiasi'}
-              </Button>
+          {canEditTicket && (
+            <div className='fixed bottom-0 inset-x-0 z-30 border-t border-border bg-background/85 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] backdrop-blur-md lg:hidden shadow-lg'>
+              <div className='mx-auto w-full max-w-lg'>
+                <Button
+                  type='button'
+                  onClick={() => setNegotiationDrawerOpen(true)}
+                  className='h-11 w-full rounded-md bg-primary-default hover:bg-primary-hover active:bg-primary data-[pressed=true]:bg-primary text-xs font-semibold text-white shadow-sm disabled:opacity-50 transition-all cursor-pointer'
+                >
+                  {ticket.status === 'won' || ticket.status === 'lost'
+                    ? 'Ubah Hasil Negosiasi'
+                    : 'Tentukan Hasil Negosiasi'}
+                </Button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
-      <StageActivityDrawer
-        open={activityDrawerOpen}
-        onOpenChange={setActivityDrawerOpen}
-        mode='move'
-        ticket={ticket}
-        fromStage={currentStage}
-        targetStage={currentStage}
-        isSubmitting={isSubmittingActivity}
-        onConfirmMove={handleConfirmActivity}
-        onCancelMove={() => setActivityDrawerOpen(false)}
-      />
+      {canEditTicket && (
+        <>
+          <StageActivityDrawer
+            open={activityDrawerOpen}
+            onOpenChange={setActivityDrawerOpen}
+            mode='move'
+            ticket={ticket}
+            fromStage={currentStage}
+            targetStage={currentStage}
+            isSubmitting={isSubmittingActivity}
+            onConfirmMove={handleConfirmActivity}
+            onCancelMove={() => setActivityDrawerOpen(false)}
+          />
 
-      <ProspekNegotiationDrawer
-        open={negotiationDrawerOpen}
-        onOpenChange={setNegotiationDrawerOpen}
-        ticket={ticket}
-        currentStatus={ticket.status}
-        onSelect={handleNegotiationResult}
-      />
+          <ProspekNegotiationDrawer
+            open={negotiationDrawerOpen}
+            onOpenChange={setNegotiationDrawerOpen}
+            ticket={ticket}
+            currentStatus={ticket.status}
+            onSelect={handleNegotiationResult}
+          />
 
-      <ProspekEditModal
-        ticket={ticket}
-        open={isEditModalOpen}
-        onOpenChange={setIsEditModalOpen}
-        basePath={basePath}
-        onSuccess={() => refetch()}
-      />
+          <ProspekEditPoDrawer
+            open={editPoDrawerOpen}
+            onOpenChange={setEditPoDrawerOpen}
+            ticket={ticket}
+            isSubmitting={isUpdatingPo}
+            onSubmit={handleUpdatePo}
+          />
+
+          <ProspekEditModal
+            ticket={ticket}
+            open={isEditModalOpen}
+            onOpenChange={setIsEditModalOpen}
+            basePath={basePath}
+            onSuccess={() => refetch()}
+          />
+        </>
+      )}
 
       <ConfirmModal
         open={isDeleteOpen}

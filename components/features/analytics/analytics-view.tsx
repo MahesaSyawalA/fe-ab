@@ -5,17 +5,19 @@ import { ErrorState } from '@/components/ui/error-state';
 import { ListPageHeader } from '@/components/ui/list-page-header';
 import {
   usePerformaSalesQuery,
+  useRekapOutletKunjunganClosingQuery,
   useSiklusPenjualanQuery,
   useTopSpendersQuery,
 } from '@/hooks/queries/use-analytics-query';
 import { currentMonthRange } from '@/lib/date-utils';
-import { cn, toFiniteNumber } from '@/lib/utils';
+import { toFiniteNumber } from '@/lib/utils';
 import type { AnalyticsParams } from '@/types/analytics.types';
 import { AnalyticsFilterBar, formatPeriodLabel } from './analytics-filter-bar';
 import { AnalyticsHeroRevenueCard } from './cards/analytics-hero-revenue-card';
 import { AnalyticsKpiGrid } from './cards/analytics-kpi-grid';
 import { SalesCycleCard } from './cards/sales-cycle-card';
-import { SalesRoiCard } from './cards/sales-roi-card';
+import { ClosingPerOutletCard } from './charts/closing-per-outlet-card';
+import { SalesClosingCycleChart } from './charts/sales-closing-cycle-chart';
 import { SalesPerformanceChart } from './charts/sales-performance-chart';
 import { TopSpendersCard } from './charts/top-spenders-card';
 
@@ -28,6 +30,7 @@ export function AnalyticsView({ variant }: { variant: Variant }) {
   const performa = usePerformaSalesQuery(params);
   const siklus = useSiklusPenjualanQuery(params);
   const topSpenders = useTopSpendersQuery({ ...params, limit: 50 });
+  const outletRekap = useRekapOutletKunjunganClosingQuery(params);
 
   const ringkasan = performa.data?.ringkasan;
   const sales = performa.data?.items ?? [];
@@ -37,7 +40,9 @@ export function AnalyticsView({ variant }: { variant: Variant }) {
   );
   const periodLabel = formatPeriodLabel(params.from, params.to);
   const handleResetFilter = () => setParams(currentMonthRange());
-  const queries = isDashboard ? [performa, siklus, topSpenders] : [performa, siklus];
+  const queries = isDashboard
+    ? [performa, siklus, topSpenders, outletRekap]
+    : [performa, siklus, outletRekap];
   const isError = queries.some((q) => q.isError);
 
   return (
@@ -62,12 +67,7 @@ export function AnalyticsView({ variant }: { variant: Variant }) {
         />
       ) : (
         <>
-          <div
-            className={cn(
-              'grid grid-cols-1 gap-3 sm:gap-4 items-stretch',
-              isDashboard ? 'lg:grid-cols-5' : 'lg:grid-cols-4',
-            )}
-          >
+          <div className='grid grid-cols-1 items-stretch gap-3 sm:gap-4 lg:grid-cols-4'>
             <AnalyticsHeroRevenueCard
               totalRevenue={ringkasan?.total_revenue ?? 0}
               totalClosing={totalClosing}
@@ -81,6 +81,7 @@ export function AnalyticsView({ variant }: { variant: Variant }) {
               totalKunjungan={ringkasan?.total_kunjungan ?? 0}
               avgCycleDays={siklus.data?.rata_rata_hari ?? null}
               roiPersen={ringkasan?.roi_persen ?? null}
+              showRoi={false}
               isLoading={performa.isLoading || siklus.isLoading}
               className='lg:contents'
             />
@@ -94,15 +95,32 @@ export function AnalyticsView({ variant }: { variant: Variant }) {
           />
 
           {isDashboard ? (
-            <div className='grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2'>
-              <TopSpendersCard
-                items={topSpenders.data ?? []}
-                isLoading={topSpenders.isLoading}
+            <>
+              <SalesClosingCycleChart
+                params={params}
+                currentData={siklus.data}
+                isLoading={siklus.isLoading}
               />
-              <SalesRoiCard items={sales} isLoading={performa.isLoading} />
-            </div>
+
+              <div className='grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2'>
+                <TopSpendersCard
+                  items={topSpenders.data ?? []}
+                  isLoading={topSpenders.isLoading}
+                />
+                <ClosingPerOutletCard
+                  items={outletRekap.data?.items ?? []}
+                  isLoading={outletRekap.isLoading}
+                />
+              </div>
+            </>
           ) : (
-            <SalesCycleCard data={siklus.data} isLoading={siklus.isLoading} />
+            <div className='grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2'>
+              <SalesCycleCard data={siklus.data} isLoading={siklus.isLoading} />
+              <ClosingPerOutletCard
+                items={outletRekap.data?.items ?? []}
+                isLoading={outletRekap.isLoading}
+              />
+            </div>
           )}
         </>
       )}

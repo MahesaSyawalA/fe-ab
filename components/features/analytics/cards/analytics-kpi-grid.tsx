@@ -11,6 +11,7 @@ interface AnalyticsKpiGridProps {
   totalKunjungan: number | string | null | undefined;
   avgCycleDays: number | string | null | undefined;
   roiPersen?: number | string | null | undefined;
+  showRoi?: boolean;
   isLoading?: boolean;
   className?: string;
 }
@@ -27,9 +28,11 @@ export function AnalyticsKpiGrid({
   totalKunjungan,
   avgCycleDays,
   roiPersen,
+  showRoi = false,
   isLoading = false,
   className,
 }: AnalyticsKpiGridProps) {
+  const isShowingRoi = variant === 'dashboard' && showRoi;
   const items: KpiItem[] = [
     {
       label: 'Total Kunjungan',
@@ -48,7 +51,7 @@ export function AnalyticsKpiGrid({
     },
   ];
 
-  if (variant === 'dashboard') {
+  if (isShowingRoi) {
     items.push({
       label: 'Return on Investment tim',
       value:
@@ -64,7 +67,7 @@ export function AnalyticsKpiGrid({
     <div
       className={cn(
         'grid gap-3 sm:gap-4',
-        variant === 'rekap' ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3',
+        isShowingRoi ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2',
         className,
       )}
     >
@@ -73,7 +76,7 @@ export function AnalyticsKpiGrid({
           key={item.label}
           className={cn(
             'h-full rounded-2xl border border-border bg-card py-0 shadow-2xs ring-0',
-            variant === 'dashboard' && idx === 2 && 'col-span-2 sm:col-span-1',
+            isShowingRoi && idx === 2 && 'col-span-2 sm:col-span-1',
           )}
         >
           <CardContent className='flex h-full flex-col justify-between gap-2 p-3.5 sm:p-4'>
