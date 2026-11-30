@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { Button } from '@/components/ui/button';
 import { AppPagination } from '@/components/ui/app-pagination';
+import { normalizeRole } from '@/lib/rbac';
 import {
   PelangganCard,
   PelangganCardSkeleton,
@@ -27,7 +28,9 @@ export function PelangganView({
   const list = usePelangganList();
   const { data: session } = useSession();
 
-  const isAllowedToAdd = canAdd ?? (session?.user?.role !== 'director');
+  const normalizedRole = normalizeRole(session?.user?.role);
+  const isAllowedToAdd =
+    canAdd ?? (normalizedRole !== 'director' && normalizedRole !== 'admin');
 
   return (
     <div className='mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-5 pb-12'>

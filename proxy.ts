@@ -63,6 +63,19 @@ export const proxy = auth((req) => {
       return NextResponse.redirect(new URL(getDefaultHome(currentPrefix), req.url));
     }
 
+    // Admin hanya memiliki akses tulis pada Kelola Pengguna (dan profil/pengaturan pribadi)
+    if (isAdminRoute && currentPrefix === 'admin') {
+      if (pathname === '/admin/kanban/tambah' || /^\/admin\/kanban\/[^/]+\/edit$/.test(pathname)) {
+        return NextResponse.redirect(new URL('/admin/kanban', req.url));
+      }
+      if (pathname === '/admin/pelanggan/tambah') {
+        return NextResponse.redirect(new URL('/admin/pelanggan', req.url));
+      }
+      if (pathname === '/admin/squad/tambah' || /^\/admin\/squad\/[^/]+\/edit$/.test(pathname)) {
+        return NextResponse.redirect(new URL('/admin/squad', req.url));
+      }
+    }
+
     // C. Role cocok: teruskan request dan sematkan header identitas role
     const response = NextResponse.next();
     response.headers.set('x-user-role', currentPrefix);

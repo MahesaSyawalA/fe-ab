@@ -10,7 +10,7 @@ import type { SquadWithDetails } from '@/types/squad.types';
 
 interface SquadCardProps {
   squad: SquadWithDetails;
-  onEdit: () => void;
+  onEdit?: () => void;
   className?: string;
 }
 
@@ -53,15 +53,17 @@ export function SquadCard({ squad, onEdit, className }: SquadCardProps) {
             <CalendarDays className='size-3.5' />
             Dibuat {formatShortDate(squad.created_at)}
           </span>
-          <Button
-            type='button'
-            size='xs'
-            onClick={onEdit}
-            className='h-7 gap-1 rounded-md bg-kanban-orange px-3 text-[11px] font-semibold text-white hover:bg-kanban-orange/90 cursor-pointer'
-          >
-            <Pencil className='size-3' />
-            Edit Squad
-          </Button>
+          {onEdit && (
+            <Button
+              type='button'
+              size='xs'
+              onClick={onEdit}
+              className='h-7 gap-1 rounded-md bg-kanban-orange px-3 text-[11px] font-semibold text-white hover:bg-kanban-orange/90 cursor-pointer'
+            >
+              <Pencil className='size-3' />
+              Edit Squad
+            </Button>
+          )}
         </div>
       </CardContent>
     </Card>

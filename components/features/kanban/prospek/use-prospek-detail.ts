@@ -35,7 +35,9 @@ export function useProspekDetail({
   const { data: session } = useSession();
   const { addActivity, moveTicketToStage, updateTicket, removeTicket } = useKanbanStore();
   const normalizedRole = normalizeRole(session?.user?.role);
-  const canDeleteTicket = normalizedRole !== 'director';
+  const isAdminRole = normalizedRole === 'admin';
+  const canEditTicket = !isAdminRole;
+  const canDeleteTicket = normalizedRole !== 'director' && !isAdminRole;
 
   const ticketId = propTicketId || propTicket?.id_tiket || '';
   const [isTicketDeleted, setIsTicketDeleted] = React.useState(false);
@@ -325,6 +327,7 @@ export function useProspekDetail({
     setIsEditModalOpen,
     isDeleteOpen,
     setIsDeleteOpen,
+    canEditTicket,
     canDeleteTicket,
     isDeletingTicket: deleteTicketMutation.isPending,
     isTicketDeleted,

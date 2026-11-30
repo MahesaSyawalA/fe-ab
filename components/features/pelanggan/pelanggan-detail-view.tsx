@@ -9,6 +9,7 @@ import { SubpageHeader } from '@/components/ui/subpage-header';
 import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { useDeletePelangganMutation } from '@/hooks/queries';
+import { normalizeRole } from '@/lib/rbac';
 import {
   PelangganHero,
   PelangganLocationCard,
@@ -34,7 +35,9 @@ export function PelangganDetailView({
   const [isDeleteOpen, setIsDeleteOpen] = React.useState(false);
   const deleteMutation = useDeletePelangganMutation();
 
-  const isAllowedToEdit = canEdit ?? (session?.user?.role !== 'director');
+  const normalizedRole = normalizeRole(session?.user?.role);
+  const isAllowedToEdit =
+    canEdit ?? (normalizedRole !== 'director' && normalizedRole !== 'admin');
 
   const handleDelete = async () => {
     const activeTicketCount = pelanggan.tiket_aktif ?? 0;

@@ -2,10 +2,12 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ListPageHeader } from '@/components/ui/list-page-header';
 import { SearchFilterBar } from '@/components/ui/search-filter-bar';
 import { AppPagination } from '@/components/ui/app-pagination';
+import { normalizeRole } from '@/lib/rbac';
 import {
   SquadCard,
   SquadCardSkeleton,
@@ -13,18 +15,27 @@ import {
   useSquadList,
 } from './list';
 
-export function SquadView({ basePath }: { basePath: string }) {
+interface SquadViewProps {
+  basePath: string;
+  canEdit?: boolean;
+}
+
+export function SquadView({ basePath, canEdit }: SquadViewProps) {
   const router = useRouter();
+  const { data: session } = useSession();
   const list = useSquadList();
   const [filterOpen, setFilterOpen] = React.useState(false);
+
+  const normalizedRole = normalizeRole(session?.user?.role);
+  const isAllowedToEdit = canEdit ?? normalizedRole !== 'admin';
 
   return (
     <div className='mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-5 pb-12'>
       <ListPageHeader
         title='Squad'
         subtitle='Kelola tim sales, wilayah operasional, dan supervisor'
-        addLabel='Tambah Squad'
-        onAddClick={() => router.push(`${basePath}/tambah`)}
+        addLabel={isAllowedToEdit ? 'Tambah Squad' : ''}
+        onAddClick={isAllowedToEdit ? () => router.push(`${basePath}/tambah`) : undefined}
       />
 
       <SearchFilterBar
@@ -45,7 +56,11 @@ export function SquadView({ basePath }: { basePath: string }) {
             <SquadCard
               key={squad.id_squad}
               squad={squad}
-              onEdit={() => router.push(`${basePath}/${squad.id_squad}/edit`)}
+              onEdit={
+                isAllowedToEdit
+                  ? () => router.push(`${basePath}/${squad.id_squad}/edit`)
+                  : undefined
+              }
             />
           ))
         ) : (
