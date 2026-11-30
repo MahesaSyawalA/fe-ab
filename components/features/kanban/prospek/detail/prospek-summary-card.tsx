@@ -9,6 +9,7 @@ import {
 import { TicketOutcomeBadge } from '@/components/ui/ticket-status-badge';
 import { Separator } from '@/components/ui/separator';
 import { parseLostReason } from '@/components/features/kanban/shared/lost-reason-fields';
+import { PriceDiffBanner } from '@/components/features/kanban/shared/won-price-fields';
 import { PRIORITY_CONFIG, AKTIVITAS_STAGE_CONFIG } from '@/constants/kanban-constants';
 import {
   getPenawaranValidity,
@@ -79,18 +80,28 @@ export function ProspekSummaryCard({
 
           <div className='flex flex-col gap-0.5'>
             <span className='text-[11px] text-secondary-foreground tracking-wider font-normal'>
-              Estimasi Closing
+              {ticket.tanggal_closing ? 'Tanggal Closing' : 'Estimasi Closing'}
             </span>
             <div className='flex items-center gap-1 text-xs font-semibold text-foreground pt-0.5'>
               <Calendar className='size-3.5 text-secondary-foreground shrink-0' />
               <span className='truncate'>
-                {ticket.closing_full_label ||
-                  (ticket.estimasi_closing
-                    ? formatShortDate(ticket.estimasi_closing)
-                    : '-')}
+                {ticket.tanggal_closing
+                  ? formatShortDate(ticket.tanggal_closing)
+                  : ticket.closing_full_label ||
+                    (ticket.estimasi_closing
+                      ? formatShortDate(ticket.estimasi_closing)
+                      : '-')}
               </span>
             </div>
           </div>
+
+          {(ticket.harga_final != null || ticket.nilai_revenue != null) && (
+            <PriceDiffBanner
+              estimasiNilai={ticket.estimasi_nilai}
+              finalNilai={ticket.harga_final ?? ticket.nilai_revenue}
+              className='col-span-2'
+            />
+          )}
 
           {ticket.durasi_siklus_hari != null && (
             <div className='col-span-2 flex flex-col gap-0.5'>
@@ -130,6 +141,13 @@ export function ProspekSummaryCard({
             <PenawaranValidityBadge validity={latestValidity} />
           )}
         </div>
+
+        {ticket.status === 'won' && ticket.catatan_harga_final && (
+          <div className='flex flex-col gap-1 rounded-xl border border-emerald-200/80 bg-emerald-50/70 px-3 py-2.5 text-xs text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-300'>
+            <span className='font-semibold'>Catatan Harga Final:</span>
+            <p className='text-xs leading-relaxed'>{ticket.catatan_harga_final}</p>
+          </div>
+        )}
 
         {ticket.status === 'lost' && ticket.alasan_lost && (() => {
           const parsedLost = parseLostReason(ticket.alasan_lost);

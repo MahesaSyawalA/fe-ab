@@ -4,6 +4,7 @@ import { usePelangganListQuery } from '@/hooks/queries/use-pelanggan-query';
 import { TiketPrioritas } from '@/types/ticket.types';
 import { StageActivityDrawerProps, EvidenceFileState } from '../types';
 import { parseLostReason } from '../../shared/lost-reason-fields';
+import { parseCurrencyDigits } from '../../shared/won-price-fields';
 import { useStageGeolocation } from './use-stage-geolocation';
 
 type FormArgs = Pick<
@@ -103,6 +104,8 @@ export function useStageActivityForm({
 
   const [statusClosing, setStatusClosing] = React.useState<'won' | 'lost'>('won');
   const [realisasiRevenue, setRealisasiRevenue] = React.useState('');
+  const [catatanHargaFinal, setCatatanHargaFinal] = React.useState('');
+  const [wonReasonTouched, setWonReasonTouched] = React.useState(false);
   const [lostReasonCategory, setLostReasonCategory] = React.useState('');
   const [lostReasonDetail, setLostReasonDetail] = React.useState('');
   const [lostReasonTouched, setLostReasonTouched] = React.useState(false);
@@ -171,6 +174,8 @@ export function useStageActivityForm({
         case 'revenue':
           setStatusClosing('won');
           setRealisasiRevenue('45.000.000');
+          setCatatanHargaFinal('');
+          setWonReasonTouched(false);
           setLostReasonCategory('');
           setLostReasonDetail('');
           setLostReasonTouched(false);
@@ -241,8 +246,10 @@ export function useStageActivityForm({
       case 'revenue': {
         const parsedLost = parseLostReason(ticket.alasan_lost);
         setStatusClosing(ticket.status === 'lost' ? 'lost' : 'won');
-        const nilaiAwal = ticket.nilai_revenue ?? ticket.estimasi_nilai;
+        const nilaiAwal = ticket.harga_final ?? ticket.nilai_revenue ?? ticket.estimasi_nilai;
         setRealisasiRevenue(nilaiAwal ? nilaiAwal.toLocaleString('id-ID') : '45.000.000');
+        setCatatanHargaFinal(ticket.catatan_harga_final || '');
+        setWonReasonTouched(false);
         setLostReasonCategory(parsedLost.category || '');
         setLostReasonDetail(parsedLost.detail || '');
         setLostReasonTouched(false);
@@ -267,13 +274,21 @@ export function useStageActivityForm({
     setCatatanTouched(true);
     const isLostRevenue =
       targetStage?.jenis_tahap === 'revenue' && statusClosing === 'lost';
+    const isWonRevenue =
+      targetStage?.jenis_tahap === 'revenue' && statusClosing === 'won';
     if (isLostRevenue) {
       setLostReasonTouched(true);
+    }
+    if (isWonRevenue) {
+      setWonReasonTouched(true);
     }
     const isLostValid =
       !isLostRevenue ||
       (Boolean(lostReasonCategory) && lostReasonDetail.trim().length > 0);
-    return hasEvidence && catatan.trim().length >= 5 && isLostValid;
+    const isWonValid =
+      !isWonRevenue ||
+      (parseCurrencyDigits(realisasiRevenue) > 0 && catatanHargaFinal.trim().length > 0);
+    return hasEvidence && catatan.trim().length >= 5 && isLostValid && isWonValid;
   }, [
     evidenceFile,
     catatan,
@@ -281,6 +296,8 @@ export function useStageActivityForm({
     statusClosing,
     lostReasonCategory,
     lostReasonDetail,
+    realisasiRevenue,
+    catatanHargaFinal,
   ]);
 
   return {
@@ -345,6 +362,10 @@ export function useStageActivityForm({
     setStatusClosing,
     realisasiRevenue,
     setRealisasiRevenue,
+    catatanHargaFinal,
+    setCatatanHargaFinal,
+    wonReasonTouched,
+    setWonReasonTouched,
     lostReasonCategory,
     setLostReasonCategory,
     lostReasonDetail,

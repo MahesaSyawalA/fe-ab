@@ -27,6 +27,7 @@ type StageForm = Pick<
   | 'estimasiNilai'
   | 'targetClosing'
   | 'statusClosing'
+  | 'catatanHargaFinal'
   | 'lostReasonCategory'
   | 'lostReasonDetail'
   | 'spesifikasiKebutuhan'
@@ -118,6 +119,10 @@ export function buildCreatedTicketParams({
       ? formatLostReason(f.lostReasonCategory, f.lostReasonDetail) || null
       : null;
 
+  const isWonRevenue = stageType === 'revenue' && f.statusClosing === 'won';
+  const finalWonPrice = isWonRevenue ? parseNilai(f, stageType) : null;
+  const finalWonNote = isWonRevenue ? (f.catatanHargaFinal.trim() || null) : null;
+
   const createPayload: CreateTiketInput = {
     id_pelanggan: selectedPelanggan?.id_pelanggan || '',
     id_user: 'usr-1',
@@ -137,6 +142,8 @@ export function buildCreatedTicketParams({
     tanggal_penawaran_awal: null,
     tanggal_closing: stageType === 'revenue' ? f.tanggalAktivitas : null,
     alasan_lost: lostReasonFormatted,
+    harga_final: finalWonPrice,
+    catatan_harga_final: finalWonNote,
   };
 
   const newActivity: AktivitasWithDetails = {
@@ -171,6 +178,8 @@ export function buildCreatedTicketParams({
     tanggal_penawaran_awal: null,
     tanggal_closing: createPayload.tanggal_closing ?? null,
     alasan_lost: lostReasonFormatted,
+    harga_final: finalWonPrice,
+    catatan_harga_final: finalWonNote,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
     kode_tiket: kodeTiket,
@@ -237,6 +246,7 @@ export function buildMoveParams({
   }
 
   if (stageType === 'revenue') {
+    const isWon = f.statusClosing === 'won';
     ticketUpdates.status = f.statusClosing;
     ticketUpdates.tanggal_closing = f.tanggalAktivitas;
     ticketUpdates.alasan_lost =
@@ -245,6 +255,10 @@ export function buildMoveParams({
           f.catatan.trim() ||
           null
         : null;
+    ticketUpdates.harga_final = isWon ? parseNilai(f, stageType) : null;
+    ticketUpdates.catatan_harga_final = isWon
+      ? f.catatanHargaFinal.trim() || null
+      : null;
   }
 
   if (stageType === 'kebutuhan' && f.spesifikasiKebutuhan) {

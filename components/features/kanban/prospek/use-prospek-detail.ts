@@ -24,6 +24,7 @@ import { normalizeRole } from '@/lib/rbac';
 import { detectFileType } from '../stage-drawer/types';
 import { normalizeAudioFile } from '@/lib/file-validation';
 import type { StageActivityDrawerProps } from '../stage-activity-drawer';
+import type { WonNegotiationPayload } from './detail/negotiation/negotiation-content';
 import type { DetailTab, NegotiationResult, ProspekDetailViewProps } from './types';
 
 export function useProspekDetail({
@@ -106,6 +107,7 @@ export function useProspekDetail({
   const handleNegotiationResult = async (
     result: NegotiationResult,
     alasanLost?: string | null,
+    wonData?: WonNegotiationPayload | null,
   ) => {
     if (!ticket) return;
 
@@ -118,6 +120,9 @@ export function useProspekDetail({
     const newStatus =
       result === 'won' ? 'won' : result === 'lost' ? 'lost' : 'open';
     const nextAlasanLost = result === 'lost' ? (alasanLost ?? null) : null;
+    const nextHargaFinal = result === 'won' ? (wonData?.hargaFinal ?? null) : null;
+    const nextCatatanHargaFinal =
+      result === 'won' ? (wonData?.catatanHargaFinal ?? null) : null;
 
     try {
       await moveTicketMutation.mutateAsync({
@@ -127,11 +132,15 @@ export function useProspekDetail({
           status: newStatus,
           tanggal_closing: result !== 'negosiasi' ? new Date().toISOString() : null,
           alasan_lost: nextAlasanLost,
+          harga_final: nextHargaFinal,
+          catatan_harga_final: nextCatatanHargaFinal,
         },
         catatan:
           result === 'lost' && nextAlasanLost
             ? `Hasil negosiasi: LOST (${nextAlasanLost}) dicatat oleh Sales.`
-            : `Hasil negosiasi: ${result.toUpperCase()} dicatat oleh Sales.`,
+            : result === 'won' && nextCatatanHargaFinal
+              ? `Hasil negosiasi: WON (${nextCatatanHargaFinal}) dicatat oleh Sales.`
+              : `Hasil negosiasi: ${result.toUpperCase()} dicatat oleh Sales.`,
       });
 
       if (result === 'negosiasi') {
@@ -139,12 +148,16 @@ export function useProspekDetail({
         updateTicket(ticket.id_tiket, {
           status: newStatus,
           alasan_lost: null,
+          harga_final: null,
+          catatan_harga_final: null,
         });
       } else {
         updateTicket(ticket.id_tiket, {
           status: newStatus,
           id_tahap: targetStageObj.id_tahap,
           alasan_lost: nextAlasanLost,
+          harga_final: nextHargaFinal,
+          catatan_harga_final: nextCatatanHargaFinal,
         });
       }
 

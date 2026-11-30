@@ -68,6 +68,8 @@ const STAGE_TICKET_FIELDS = [
   'tanggal_penawaran_awal',
   'kebutuhan_pelanggan',
   'alasan_lost',
+  'harga_final',
+  'catatan_harga_final',
 ] as const;
 
 function pickStageTicketFields(updates: Partial<TiketWithDetails> = {}) {
