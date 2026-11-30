@@ -1,4 +1,5 @@
-import { Building2, Calendar } from 'lucide-react';
+import { Building2, Calendar, Pencil } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { SurfaceCard } from '@/components/ui/surface-card';
 import { CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -21,11 +22,15 @@ import { cn, formatFullRupiah, formatShortDate } from '@/lib/utils';
 interface ProspekSummaryCardProps {
   ticket: TiketWithDetails;
   stageLabel: string;
+  canEditPo?: boolean;
+  onEditPo?: () => void;
 }
 
 export function ProspekSummaryCard({
   ticket,
   stageLabel,
+  canEditPo = false,
+  onEditPo,
 }: ProspekSummaryCardProps) {
   const priority = PRIORITY_CONFIG[ticket.prioritas];
   const stageConfig =
@@ -101,6 +106,20 @@ export function ProspekSummaryCard({
               finalNilai={ticket.harga_final ?? ticket.nilai_revenue}
               className='col-span-2'
             />
+          )}
+
+          {canEditPo && onEditPo && (
+            <div className='col-span-2 flex justify-end pt-0.5'>
+              <Button
+                type='button'
+                size='sm'
+                onClick={onEditPo}
+                className='h-8 gap-1.5 rounded-lg bg-primary-default hover:bg-primary-hover active:bg-primary px-3 text-xs font-semibold text-white shadow-xs cursor-pointer'
+              >
+                <Pencil className='size-3.5' />
+                Ubah Nilai PO
+              </Button>
+            </div>
           )}
 
           {ticket.durasi_siklus_hari != null && (

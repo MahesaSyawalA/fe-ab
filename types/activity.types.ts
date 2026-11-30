@@ -48,6 +48,7 @@ export interface AktivitasPenawaranInfo {
 }
 
 export interface AktivitasPurchaseOrderInfo {
+  id_po: string;
   no_po: string;
   tanggal_po: Date | string;
   nilai_po: number;

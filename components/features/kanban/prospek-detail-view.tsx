@@ -12,6 +12,7 @@ import { StageActivityDrawer } from './stage-activity-drawer';
 import {
   ProspekActionsCard,
   ProspekDetailTabs,
+  ProspekEditPoDrawer,
   ProspekNegotiationDrawer,
   ProspekProgressCard,
   ProspekSummaryCard,
@@ -40,19 +41,24 @@ export function ProspekDetailView(props: ProspekDetailViewProps) {
     setActivityDrawerOpen,
     negotiationDrawerOpen,
     setNegotiationDrawerOpen,
+    editPoDrawerOpen,
+    setEditPoDrawerOpen,
     isEditModalOpen,
     setIsEditModalOpen,
     isDeleteOpen,
     setIsDeleteOpen,
     canEditTicket,
     canDeleteTicket,
+    canEditPo,
     isDeletingTicket,
+    isUpdatingPo,
     isTicketDeleted,
     isSubmittingActivity,
     isTicketLoading,
     isError,
     refetch,
     handleNegotiationResult,
+    handleUpdatePo,
     handleConfirmActivity,
     handleDeleteTicket,
   } = useProspekDetail(props);
@@ -144,7 +150,12 @@ export function ProspekDetailView(props: ProspekDetailViewProps) {
           />
 
           <div className='order-1 lg:order-2 lg:col-span-5 xl:col-span-4 flex flex-col gap-4 lg:sticky lg:top-20'>
-            <ProspekSummaryCard ticket={ticket} stageLabel={stageLabel} />
+            <ProspekSummaryCard
+              ticket={ticket}
+              stageLabel={stageLabel}
+              canEditPo={canEditPo}
+              onEditPo={() => setEditPoDrawerOpen(true)}
+            />
             <ProspekActionsCard
               status={ticket.status}
               canEdit={canEditTicket}
@@ -220,6 +231,14 @@ export function ProspekDetailView(props: ProspekDetailViewProps) {
             ticket={ticket}
             currentStatus={ticket.status}
             onSelect={handleNegotiationResult}
+          />
+
+          <ProspekEditPoDrawer
+            open={editPoDrawerOpen}
+            onOpenChange={setEditPoDrawerOpen}
+            ticket={ticket}
+            isSubmitting={isUpdatingPo}
+            onSubmit={handleUpdatePo}
           />
 
           <ProspekEditModal

@@ -33,6 +33,10 @@ import type {
 } from '@/types/activity.types';
 import type { BuktiKunjungan } from '@/types/visit-proof.types';
 import type { Penawaran, UpdatePenawaranInput } from '@/types/offer.types';
+import type {
+  PurchaseOrder,
+  UpdatePurchaseOrderInput,
+} from '@/types/purchase-order.types';
 
 export const kanbanKeys = {
   all: ['kanban'] as const,
@@ -499,6 +503,32 @@ export function useUpdatePenawaranMutation(
     },
     onError: (...args) => {
       console.warn('[Update Penawaran Error]:', getErrorMessage(args[0]));
+      options?.onError?.(...args);
+    },
+  });
+}
+
+export function useUpdatePurchaseOrderMutation(
+  idTiket: string,
+  options?: UseMutationOptions<
+    ApiResponse<PurchaseOrder>,
+    Error,
+    { id: string; payload: UpdatePurchaseOrderInput }
+  >,
+) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    ...options,
+    mutationFn: ({ id, payload }: { id: string; payload: UpdatePurchaseOrderInput }) =>
+      kanbanService.updatePurchaseOrder(id, payload),
+    onSuccess: (...args) => {
+      void queryClient.invalidateQueries({ queryKey: kanbanKeys.ticket(idTiket) });
+      void queryClient.invalidateQueries({ queryKey: kanbanKeys.boards() });
+      return options?.onSuccess?.(...args);
+    },
+    onError: (...args) => {
+      console.warn('[Update PO Error]:', getErrorMessage(args[0]));
       options?.onError?.(...args);
     },
   });

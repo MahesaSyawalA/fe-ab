@@ -174,7 +174,7 @@ export function useNegotiationDrawerState({
   };
 }
 
-function TicketMiniSummary({ ticket }: { ticket: TiketWithDetails }) {
+export function TicketMiniSummary({ ticket }: { ticket: TiketWithDetails }) {
   return (
     <div className='flex items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 px-3.5 py-2.5'>
       <div className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary'>

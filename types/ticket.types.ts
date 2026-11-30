@@ -9,6 +9,7 @@ import type {
   RiwayatTahapWithDetails,
 } from './stage-history.types';
 import type { Penawaran } from './offer.types';
+import type { PurchaseOrder } from './purchase-order.types';
 
 export type TiketStatus = 'open' | 'won' | 'lost';
 export type TiketPrioritas = 'rendah' | 'sedang' | 'tinggi';
@@ -61,6 +62,7 @@ export interface TiketWithDetails extends Tiket {
   aktivitas_list?: AktivitasWithDetails[];
   riwayat_list?: RiwayatTahapWithDetails[];
   penawaran_list?: Penawaran[];
+  purchase_order_list?: PurchaseOrder[];
   durasi_siklus_hari?: number | null;
   jumlah_penawaran?: number;
   nilai_revenue?: number | null;
