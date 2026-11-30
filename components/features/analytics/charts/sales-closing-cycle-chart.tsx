@@ -37,23 +37,66 @@ interface SalesClosingCycleChartProps {
   isLoading?: boolean;
 }
 
-interface MonthlyCycleDatum {
-  monthKey: string;
+interface CycleChartDatum {
+  key: string;
   label: string;
   fullLabel: string;
+  subLabel?: string;
   avgDays: number | null;
   ticketCount: number;
 }
 
 interface CycleTooltipProps {
   active?: boolean;
-  payload?: Array<{ payload?: MonthlyCycleDatum }>;
+  payload?: Array<{ payload?: CycleChartDatum }>;
 }
 
 const TREND_MONTH_COUNT = 6;
 
 function round1(value: number): number {
   return Math.round(value * 10) / 10;
+}
+
+function buildFallbackCyclePoints(items: SiklusPenjualanItem[]): CycleChartDatum[] {
+  const datedItems = items
+    .flatMap((item) => {
+      if (!item.tanggal_closing) return [];
+      const closedAt = new Date(item.tanggal_closing);
+      if (!isValid(closedAt)) return [];
+      return [{ item, closedAt }];
+    })
+    .sort((a, b) => a.closedAt.getTime() - b.closedAt.getTime());
+
+  if (datedItems.length === 0) return [];
+
+  const byDay = new Map<string, { date: Date; durations: number[] }>();
+  for (const { item, closedAt } of datedItems) {
+    const dayKey = format(closedAt, 'yyyy-MM-dd');
+    const entry = byDay.get(dayKey) ?? { date: closedAt, durations: [] };
+    entry.durations.push(toFiniteNumber(item.durasi_hari));
+    byDay.set(dayKey, entry);
+  }
+
+  if (byDay.size >= 2) {
+    return Array.from(byDay.entries()).map(([dayKey, entry]) => ({
+      key: dayKey,
+      label: format(entry.date, 'd MMM', { locale: localeId }),
+      fullLabel: format(entry.date, 'd MMMM yyyy', { locale: localeId }),
+      avgDays: round1(
+        entry.durations.reduce((sum, d) => sum + d, 0) / entry.durations.length,
+      ),
+      ticketCount: entry.durations.length,
+    }));
+  }
+
+  return datedItems.map(({ item, closedAt }, idx) => ({
+    key: item.id_tiket,
+    label: `#${idx + 1}`,
+    fullLabel: item.judul,
+    subLabel: `${item.nama_outlet} · ${format(closedAt, 'd MMM yyyy', { locale: localeId })}`,
+    avgDays: round1(toFiniteNumber(item.durasi_hari)),
+    ticketCount: 1,
+  }));
 }
 
 function resolvePeriodDates(from?: string, to?: string) {
@@ -99,7 +142,8 @@ function resolvePeriodDates(from?: string, to?: string) {
     trendWindowStart,
     queryFrom: format(queryStart, 'yyyy-MM-dd'),
     queryTo: format(end, 'yyyy-MM-dd'),
-    subtitle: `${periodRangeLabel} · dibanding ${compareLabel}`,
+    periodRangeLabel,
+    compareLabel,
   };
 }
 
@@ -108,25 +152,32 @@ function CycleChartTooltip({ active, payload }: CycleTooltipProps) {
   if (!active || !datum) return null;
 
   return (
-    <div className='min-w-[165px] rounded-xl border border-border bg-card px-3 py-2 text-xs shadow-lg'>
-      <p className='font-bold text-foreground'>{datum.fullLabel}</p>
+    <div className='min-w-[165px] max-w-[240px] rounded-xl border border-border bg-card px-3 py-2 text-xs shadow-lg'>
+      <p className='truncate font-bold text-foreground'>{datum.fullLabel}</p>
+      {datum.subLabel && (
+        <p className='truncate text-[11px] text-secondary-foreground'>{datum.subLabel}</p>
+      )}
       <div className='my-1.5 h-px bg-border/80' />
       {datum.avgDays == null ? (
         <p className='text-[11px] text-secondary-foreground'>Belum ada tiket closing</p>
       ) : (
         <div className='flex flex-col gap-1 text-[11px]'>
           <div className='flex items-center justify-between gap-3'>
-            <span className='text-secondary-foreground'>Rata-rata:</span>
+            <span className='text-secondary-foreground'>
+              {datum.subLabel ? 'Durasi:' : 'Rata-rata:'}
+            </span>
             <strong className='font-bold text-foreground'>
               {datum.avgDays.toLocaleString('id-ID')} Hari
             </strong>
           </div>
-          <div className='flex items-center justify-between gap-3'>
-            <span className='text-secondary-foreground'>Tiket closing:</span>
-            <strong className='font-semibold text-foreground'>
-              {datum.ticketCount.toLocaleString('id-ID')} tiket
-            </strong>
-          </div>
+          {!datum.subLabel && (
+            <div className='flex items-center justify-between gap-3'>
+              <span className='text-secondary-foreground'>Tiket closing:</span>
+              <strong className='font-semibold text-foreground'>
+                {datum.ticketCount.toLocaleString('id-ID')} tiket
+              </strong>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -161,8 +212,9 @@ export function SalesClosingCycleChart({
   );
 
   const trendQuery = useSiklusPenjualanQuery(trendParams);
+  const currentItems = currentData?.items;
 
-  const { chartData, prevAvgDays } = React.useMemo(() => {
+  const { chartData, prevAvgDays, isFallbackMode } = React.useMemo(() => {
     const items: SiklusPenjualanItem[] = trendQuery.data?.items ?? [];
     const byMonth = new Map<string, number[]>();
     const prevDurations: number[] = [];
@@ -185,7 +237,7 @@ export function SalesClosingCycleChart({
       }
     }
 
-    const months: MonthlyCycleDatum[] = Array.from(
+    const months: CycleChartDatum[] = Array.from(
       { length: TREND_MONTH_COUNT },
       (_, idx) => {
         const monthDate = startOfMonth(
@@ -199,7 +251,7 @@ export function SalesClosingCycleChart({
             : null;
 
         return {
-          monthKey,
+          key: monthKey,
           label: format(monthDate, 'MMM', { locale: localeId }),
           fullLabel: format(monthDate, 'MMMM yyyy', { locale: localeId }),
           avgDays: avg,
@@ -213,14 +265,40 @@ export function SalesClosingCycleChart({
         ? round1(prevDurations.reduce((sum, d) => sum + d, 0) / prevDurations.length)
         : null;
 
-    return { chartData: months, prevAvgDays: prevAverage };
-  }, [trendQuery.data?.items, periodInfo.end, periodInfo.prevStart, periodInfo.prevEnd]);
+    const monthsWithDataCount = months.filter((m) => m.avgDays !== null).length;
+    if (monthsWithDataCount < 2) {
+      const activeItems = currentItems?.length ? currentItems : items;
+      const fallbackPoints = buildFallbackCyclePoints(activeItems);
+      if (fallbackPoints.length > 0) {
+        return {
+          chartData: fallbackPoints,
+          prevAvgDays: prevAverage,
+          isFallbackMode: true,
+        };
+      }
+    }
+
+    return { chartData: months, prevAvgDays: prevAverage, isFallbackMode: false };
+  }, [
+    trendQuery.data?.items,
+    currentItems,
+    periodInfo.end,
+    periodInfo.prevStart,
+    periodInfo.prevEnd,
+  ]);
 
   const currentAvg = currentData?.rata_rata_hari ?? null;
   const deltaDays =
     currentAvg !== null && prevAvgDays !== null
       ? round1(toFiniteNumber(currentAvg) - prevAvgDays)
       : null;
+
+  const subtitle =
+    prevAvgDays !== null
+      ? `${periodInfo.periodRangeLabel} · dibanding ${periodInfo.compareLabel}`
+      : isFallbackMode
+        ? `${periodInfo.periodRangeLabel} · tren closing periode aktif`
+        : periodInfo.periodRangeLabel;
 
   const hasChartPoints = chartData.some((d) => d.avgDays !== null);
   const loadingState = isLoading || trendQuery.isLoading;
@@ -260,7 +338,7 @@ export function SalesClosingCycleChart({
           )}
 
           <p className='text-xs sm:text-sm text-secondary-foreground'>
-            {periodInfo.subtitle}
+            {subtitle}
           </p>
         </div>
 
