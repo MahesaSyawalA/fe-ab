@@ -137,49 +137,35 @@ export function useStageActivityForm({
       if (defaultPelanggan) {
         setSelectedPelangganId(defaultPelanggan.id_pelanggan);
         const pic = defaultPelanggan.kontak_list?.[0];
-        setPicDitemui(pic?.nama || 'dr. Hendra Sp.PD-KGH');
-        setJabatanPic(pic?.jabatan || 'Kepala Pengadaan');
-        setNoTelpPic(pic?.no_telp || '0812-3456-7890');
+        setPicDitemui(pic?.nama || '');
+        setJabatanPic(pic?.jabatan || '');
+        setNoTelpPic(pic?.no_telp || '');
       }
 
       setJudulProspek('');
       setPrioritas('sedang');
-      setEstimasiNilai('45.000.000');
+      setEstimasiNilai('');
       setTargetClosing(new Date(Date.now() + 21 * 86400000).toISOString().slice(0, 10));
       setJadwalFollowUp(new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10));
+      setCatatan('');
 
       switch (targetStage.jenis_tahap) {
-        case 'visit':
-          setCatatan('');
-          break;
-        case 'kebutuhan':
-          setCatatan('');
-          break;
-        case 'opportunity':
-          setCatatan('');
-          break;
-        case 'follow_up':
-          setCatatan('');
-          break;
         case 'quotation':
-          setNilaiQuotation('45.000.000');
+          setNilaiQuotation('');
           setRevisiKe('1');
-          setCatatan('');
           break;
         case 'po':
-          setNominalPo('45.000.000');
+          setNominalPo('');
           setTargetPengiriman(new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10));
-          setCatatan('');
           break;
         case 'revenue':
           setStatusClosing('won');
-          setRealisasiRevenue('45.000.000');
+          setRealisasiRevenue('');
           setCatatanHargaFinal('');
           setWonReasonTouched(false);
           setLostReasonCategory('');
           setLostReasonDetail('');
           setLostReasonTouched(false);
-          setCatatan('');
           break;
       }
       return;
@@ -200,60 +186,41 @@ export function useStageActivityForm({
     setJabatanPic(ticket.jabatan_pic || '');
     setNoTelpPic(ticket.no_telp_pic || '');
     setPrioritas(ticket.prioritas || 'sedang');
-    setEstimasiNilai(ticket.estimasi_nilai ? ticket.estimasi_nilai.toLocaleString('id-ID') : '45.000.000');
+    setEstimasiNilai(ticket.estimasi_nilai ? ticket.estimasi_nilai.toLocaleString('id-ID') : '');
     setTargetClosing(
       typeof ticket.estimasi_closing === 'string'
         ? ticket.estimasi_closing.slice(0, 10)
         : '',
     );
     setJadwalFollowUp(new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10));
+    setCatatan('');
 
     switch (targetStage.jenis_tahap) {
-      case 'visit':
-        setCatatan(
-          `Kunjungan lapangan ke ${ticket.nama_outlet}. Observasi ruangan dan diskusi dengan ${ticket.nama_pic || 'PIC'}.`,
-        );
-        break;
-      case 'kebutuhan':
-        setCatatan(
-          `Melakukan asesmen mendalam kebutuhan ${ticket.nama_outlet}. Tim teknis RS memerlukan spesifikasi lengkap.`,
-        );
-        break;
       case 'opportunity':
-        setAnalisisKompetitor('Vendor kompetitor mengajukan tipe lama, kita unggul di kecepatan kalibrasi.');
-        setCatatan(`Peluang closing sangat prospektif. Klien memiliki alokasi anggaran belanja semester berjalan.`);
-        break;
-      case 'follow_up':
-        setCatatan(
-          `Diskusi lanjutan dengan ${ticket.nama_pic || 'PIC'}. Membahas kesiapan ruangan dan timeline penawaran harga.`,
-        );
+        setAnalisisKompetitor('');
         break;
       case 'quotation':
         setNilaiQuotation(
-          ticket.estimasi_nilai ? ticket.estimasi_nilai.toLocaleString('id-ID') : '45.000.000',
+          ticket.estimasi_nilai ? ticket.estimasi_nilai.toLocaleString('id-ID') : '',
         );
         setRevisiKe(String((ticket.jumlah_penawaran ?? 0) + 1));
-        setCatatan(
-          `Surat penawaran resmi diterbitkan dan dikirimkan ke pihak manajemen ${ticket.nama_outlet}. Sudah termasuk PPN 11% & garansi 1 tahun.`,
-        );
         break;
-      case 'po':
+      case 'po': {
         const nilaiPoAwal = ticket.nilai_revenue ?? ticket.estimasi_nilai;
-        setNominalPo(nilaiPoAwal ? nilaiPoAwal.toLocaleString('id-ID') : '45.000.000');
+        setNominalPo(nilaiPoAwal ? nilaiPoAwal.toLocaleString('id-ID') : '');
         setTargetPengiriman(new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10));
-        setCatatan(`Purchase Order resmi terbit dan telah divalidasi oleh Bagian Pengadaan RS.`);
         break;
+      }
       case 'revenue': {
         const parsedLost = parseLostReason(ticket.alasan_lost);
         setStatusClosing(ticket.status === 'lost' ? 'lost' : 'won');
         const nilaiAwal = ticket.harga_final ?? ticket.nilai_revenue ?? ticket.estimasi_nilai;
-        setRealisasiRevenue(nilaiAwal ? nilaiAwal.toLocaleString('id-ID') : '45.000.000');
+        setRealisasiRevenue(nilaiAwal ? nilaiAwal.toLocaleString('id-ID') : '');
         setCatatanHargaFinal(ticket.catatan_harga_final || '');
         setWonReasonTouched(false);
         setLostReasonCategory(parsedLost.category || '');
         setLostReasonDetail(parsedLost.detail || '');
         setLostReasonTouched(false);
-        setCatatan(`Unit telah diterima, uji fungsi berhasil, dan pembayaran lunas 100%. Tiket berhasil closing (Won).`);
         break;
       }
     }
