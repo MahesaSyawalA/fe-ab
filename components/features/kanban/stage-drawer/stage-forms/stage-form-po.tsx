@@ -6,6 +6,8 @@ import { StageCurrencyInput, StageDatePicker } from '../inputs';
 export interface StageFormPoProps {
   nominalPo: string;
   onNominalPoChange: (val: string) => void;
+  /** Keterangan asal nilai default, mis. dari penawaran terakhir. */
+  nominalPoSumber?: string;
   targetPengiriman: string;
   onTargetPengirimanChange: (val: string) => void;
 }
@@ -13,6 +15,7 @@ export interface StageFormPoProps {
 export function StageFormPo({
   nominalPo,
   onNominalPoChange,
+  nominalPoSumber,
   targetPengiriman,
   onTargetPengirimanChange,
 }: StageFormPoProps) {
@@ -28,6 +31,9 @@ export function StageFormPo({
         prefix='RP'
         prefixClassName='text-primary font-bold'
       />
+      {nominalPoSumber && (
+        <p className='-mt-1.5 text-[11px] text-muted-foreground'>{nominalPoSumber}</p>
+      )}
 
       <StageDatePicker
         label='Target Tanggal Pengiriman'

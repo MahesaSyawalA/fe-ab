@@ -92,6 +92,7 @@ export function StageDrawerBody({ mode, stageType, form }: StageDrawerBodyProps)
         <StageFormPo
           nominalPo={form.nominalPo}
           onNominalPoChange={form.setNominalPo}
+          nominalPoSumber={form.nominalPoSumber}
           targetPengiriman={form.targetPengiriman}
           onTargetPengirimanChange={form.setTargetPengiriman}
         />

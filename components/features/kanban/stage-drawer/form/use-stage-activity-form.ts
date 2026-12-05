@@ -6,6 +6,7 @@ import { StageActivityDrawerProps, EvidenceFileState } from '../types';
 import { parseLostReason } from '../../shared/lost-reason-fields';
 import { parseCurrencyDigits } from '../../shared/won-price-fields';
 import { useStageGeolocation } from './use-stage-geolocation';
+import { formatFullRupiah } from '@/lib/utils';
 
 type FormArgs = Pick<
   StageActivityDrawerProps,
@@ -98,6 +99,7 @@ export function useStageActivityForm({
   const [revisiKe, setRevisiKe] = React.useState('1');
 
   const [nominalPo, setNominalPo] = React.useState('');
+  const [nominalPoSumber, setNominalPoSumber] = React.useState('');
   const [targetPengiriman, setTargetPengiriman] = React.useState('');
 
   const [statusClosing, setStatusClosing] = React.useState<'won' | 'lost'>('won');
@@ -152,6 +154,7 @@ export function useStageActivityForm({
           break;
         case 'po':
           setNominalPo('');
+          setNominalPoSumber('');
           setTargetPengiriman(new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10));
           break;
         case 'revenue':
@@ -201,9 +204,20 @@ export function useStageActivityForm({
         break;
       case 'po': {
         // Penawaran terbaru dulu: revisi via edit aktivitas tidak ikut mengubah estimasi_nilai.
+        const penawaranTerakhir = ticket.penawaran_list?.[0];
         const nilaiPoAwal =
-          ticket.penawaran_list?.[0]?.total_nilai ?? ticket.nilai_revenue ?? ticket.estimasi_nilai;
+          penawaranTerakhir?.total_nilai ?? ticket.nilai_revenue ?? ticket.estimasi_nilai;
         setNominalPo(nilaiPoAwal ? nilaiPoAwal.toLocaleString('id-ID') : '');
+        // Keterangan sumber nilai default, urutannya sama dengan fallback di atas.
+        setNominalPoSumber(
+          !nilaiPoAwal
+            ? ''
+            : penawaranTerakhir?.total_nilai != null
+              ? `Diambil dari penawaran terakhir ${penawaranTerakhir.no_penawaran} (${formatFullRupiah(penawaranTerakhir.total_nilai)}).`
+              : ticket.nilai_revenue != null
+                ? `Diambil dari nilai PO sebelumnya (${formatFullRupiah(ticket.nilai_revenue)}).`
+                : `Diambil dari estimasi nilai tiket (${formatFullRupiah(nilaiPoAwal)}).`,
+        );
         setTargetPengiriman(new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10));
         break;
       }
@@ -311,6 +325,7 @@ export function useStageActivityForm({
     setRevisiKe,
     nominalPo,
     setNominalPo,
+    nominalPoSumber,
     targetPengiriman,
     setTargetPengiriman,
     statusClosing,
