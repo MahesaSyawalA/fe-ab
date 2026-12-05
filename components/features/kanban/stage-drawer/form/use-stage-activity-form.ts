@@ -202,7 +202,9 @@ export function useStageActivityForm({
         setRevisiKe(String((ticket.jumlah_penawaran ?? 0) + 1));
         break;
       case 'po': {
-        const nilaiPoAwal = ticket.nilai_revenue ?? ticket.estimasi_nilai;
+        // Penawaran terbaru dulu: revisi via edit aktivitas tidak ikut mengubah estimasi_nilai.
+        const nilaiPoAwal =
+          ticket.penawaran_list?.[0]?.total_nilai ?? ticket.nilai_revenue ?? ticket.estimasi_nilai;
         setNominalPo(nilaiPoAwal ? nilaiPoAwal.toLocaleString('id-ID') : '');
         setTargetPengiriman(new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10));
         break;
