@@ -39,9 +39,15 @@ export function TambahKolomForm({ onClose }: { onClose: () => void }) {
   });
   const [error, setError] = React.useState('');
 
+  // Tahap revenue hanya boleh satu (dikunci juga di BE).
+  const hasRevenue = stages.some((s) => s.jenis_tahap === 'revenue');
   const jenisTahapOptions = React.useMemo<TambahKolomSelectOption[]>(
-    () => JENIS_TAHAP_OPTIONS.map((opt) => ({ value: opt.id, label: opt.label })),
-    [],
+    () =>
+      JENIS_TAHAP_OPTIONS.filter((opt) => !(hasRevenue && opt.id === 'revenue')).map((opt) => ({
+        value: opt.id,
+        label: opt.label,
+      })),
+    [hasRevenue],
   );
 
   const isPending = createTahapMutation.isPending;
