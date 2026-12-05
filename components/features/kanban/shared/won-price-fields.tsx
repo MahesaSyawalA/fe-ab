@@ -92,7 +92,7 @@ export function WonPriceFields({
   return (
     <div className='flex flex-col gap-2.5'>
       <StageCurrencyInput
-        label='Catatan Harga Final'
+        label='Harga Final'
         name='hargaFinal'
         isRequired
         value={hargaFinal}
