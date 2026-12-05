@@ -104,10 +104,8 @@ export function useStageActivityForm({
 
   const [statusClosing, setStatusClosing] = React.useState<'won' | 'lost'>('won');
   const [realisasiRevenue, setRealisasiRevenue] = React.useState('');
-  const [catatanHargaFinal, setCatatanHargaFinal] = React.useState('');
   const [wonReasonTouched, setWonReasonTouched] = React.useState(false);
   const [lostReasonCategory, setLostReasonCategory] = React.useState('');
-  const [lostReasonDetail, setLostReasonDetail] = React.useState('');
   const [lostReasonTouched, setLostReasonTouched] = React.useState(false);
 
   const handleOutletChange = (pelangganId: string) => {
@@ -161,10 +159,8 @@ export function useStageActivityForm({
         case 'revenue':
           setStatusClosing('won');
           setRealisasiRevenue('');
-          setCatatanHargaFinal('');
           setWonReasonTouched(false);
           setLostReasonCategory('');
-          setLostReasonDetail('');
           setLostReasonTouched(false);
           break;
       }
@@ -216,10 +212,8 @@ export function useStageActivityForm({
         setStatusClosing(ticket.status === 'lost' ? 'lost' : 'won');
         const nilaiAwal = ticket.harga_final ?? ticket.nilai_revenue ?? ticket.estimasi_nilai;
         setRealisasiRevenue(nilaiAwal ? nilaiAwal.toLocaleString('id-ID') : '');
-        setCatatanHargaFinal(ticket.catatan_harga_final || '');
         setWonReasonTouched(false);
         setLostReasonCategory(parsedLost.category || '');
-        setLostReasonDetail(parsedLost.detail || '');
         setLostReasonTouched(false);
         break;
       }
@@ -251,10 +245,10 @@ export function useStageActivityForm({
     }
     const isLostValid =
       !isLostRevenue ||
-      (Boolean(lostReasonCategory) && lostReasonDetail.trim().length > 0);
+      Boolean(lostReasonCategory);
     const isWonValid =
       !isWonRevenue ||
-      (parseCurrencyDigits(realisasiRevenue) > 0 && catatanHargaFinal.trim().length > 0);
+      parseCurrencyDigits(realisasiRevenue) > 0;
     return hasEvidence && catatan.trim().length >= 5 && isLostValid && isWonValid;
   }, [
     evidenceFile,
@@ -262,9 +256,7 @@ export function useStageActivityForm({
     targetStage?.jenis_tahap,
     statusClosing,
     lostReasonCategory,
-    lostReasonDetail,
     realisasiRevenue,
-    catatanHargaFinal,
   ]);
 
   return {
@@ -329,14 +321,10 @@ export function useStageActivityForm({
     setStatusClosing,
     realisasiRevenue,
     setRealisasiRevenue,
-    catatanHargaFinal,
-    setCatatanHargaFinal,
     wonReasonTouched,
     setWonReasonTouched,
     lostReasonCategory,
     setLostReasonCategory,
-    lostReasonDetail,
-    setLostReasonDetail,
     lostReasonTouched,
     setLostReasonTouched,
   };

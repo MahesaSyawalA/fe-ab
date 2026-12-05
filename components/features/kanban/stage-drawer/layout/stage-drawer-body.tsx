@@ -108,14 +108,10 @@ export function StageDrawerBody({ mode, stageType, form }: StageDrawerBodyProps)
           onStatusClosingChange={form.setStatusClosing}
           realisasiRevenue={form.realisasiRevenue}
           onRealisasiRevenueChange={form.setRealisasiRevenue}
-          catatanHargaFinal={form.catatanHargaFinal}
-          onCatatanHargaFinalChange={form.setCatatanHargaFinal}
           wonReasonTouched={form.wonReasonTouched}
           onWonReasonTouchedChange={form.setWonReasonTouched}
           lostReasonCategory={form.lostReasonCategory}
           onLostReasonCategoryChange={form.setLostReasonCategory}
-          lostReasonDetail={form.lostReasonDetail}
-          onLostReasonDetailChange={form.setLostReasonDetail}
           lostReasonTouched={form.lostReasonTouched}
           onLostReasonTouchedChange={form.setLostReasonTouched}
         />

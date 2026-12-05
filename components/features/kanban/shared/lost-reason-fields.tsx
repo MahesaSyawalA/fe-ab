@@ -43,8 +43,9 @@ export function parseLostReason(raw?: string | null): {
 interface LostReasonFieldsProps {
   selectedCategory: string;
   onCategoryChange: (category: string) => void;
-  detail: string;
-  onDetailChange: (detail: string) => void;
+  /** Tanpa onDetailChange, textarea penjelasan disembunyikan (penjelasan diambil dari field lain). */
+  detail?: string;
+  onDetailChange?: (detail: string) => void;
   touched?: boolean;
   onTouchedChange?: (touched: boolean) => void;
 }
@@ -52,14 +53,14 @@ interface LostReasonFieldsProps {
 export function LostReasonFields({
   selectedCategory,
   onCategoryChange,
-  detail,
+  detail = '',
   onDetailChange,
   touched = false,
   onTouchedChange,
 }: LostReasonFieldsProps) {
   const detailTrimmed = detail.trim();
   const showCategoryError = touched && !selectedCategory;
-  const showDetailError = touched && detailTrimmed.length === 0;
+  const showDetailError = touched && !!onDetailChange && detailTrimmed.length === 0;
 
   return (
     <div className='flex flex-col gap-3'>
@@ -103,26 +104,28 @@ export function LostReasonFields({
         )}
       </div>
 
-      <div className='flex flex-col gap-1'>
-        <StageTextAreaInput
-          rows={4}
-          value={detail}
-          onChange={(val) => {
-            onDetailChange(val.slice(0, LOST_REASON_MAX_LENGTH));
-            onTouchedChange?.(true);
-          }}
-          isInvalid={showDetailError}
-          errorMessage={
-            showDetailError ? 'Penjelasan alasan lost wajib diisi.' : undefined
-          }
-          placeholder='Jelaskan alasan prospek ini gagal closing (kompetitor, harga, anggaran, dll)...'
-          aria-label='Penjelasan Alasan Lost'
-          inputClassName='min-h-[104px] rounded-xl'
-        />
-        <div className='flex justify-end text-[10px] text-muted-foreground pr-1'>
-          {detail.length}/{LOST_REASON_MAX_LENGTH} Characters
+      {onDetailChange && (
+        <div className='flex flex-col gap-1'>
+          <StageTextAreaInput
+            rows={4}
+            value={detail}
+            onChange={(val) => {
+              onDetailChange(val.slice(0, LOST_REASON_MAX_LENGTH));
+              onTouchedChange?.(true);
+            }}
+            isInvalid={showDetailError}
+            errorMessage={
+              showDetailError ? 'Penjelasan alasan lost wajib diisi.' : undefined
+            }
+            placeholder='Jelaskan alasan prospek ini gagal closing (kompetitor, harga, anggaran, dll)...'
+            aria-label='Penjelasan Alasan Lost'
+            inputClassName='min-h-[104px] rounded-xl'
+          />
+          <div className='flex justify-end text-[10px] text-muted-foreground pr-1'>
+            {detail.length}/{LOST_REASON_MAX_LENGTH} Characters
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -16,14 +16,10 @@ export interface StageFormRevenueProps {
   onStatusClosingChange: (val: 'won' | 'lost') => void;
   realisasiRevenue: string;
   onRealisasiRevenueChange: (val: string) => void;
-  catatanHargaFinal: string;
-  onCatatanHargaFinalChange: (val: string) => void;
   wonReasonTouched?: boolean;
   onWonReasonTouchedChange?: (val: boolean) => void;
   lostReasonCategory: string;
   onLostReasonCategoryChange: (val: string) => void;
-  lostReasonDetail: string;
-  onLostReasonDetailChange: (val: string) => void;
   lostReasonTouched?: boolean;
   onLostReasonTouchedChange?: (val: boolean) => void;
 }
@@ -34,14 +30,10 @@ export function StageFormRevenue({
   onStatusClosingChange,
   realisasiRevenue,
   onRealisasiRevenueChange,
-  catatanHargaFinal,
-  onCatatanHargaFinalChange,
   wonReasonTouched,
   onWonReasonTouchedChange,
   lostReasonCategory,
   onLostReasonCategoryChange,
-  lostReasonDetail,
-  onLostReasonDetailChange,
   lostReasonTouched,
   onLostReasonTouchedChange,
 }: StageFormRevenueProps) {
@@ -165,8 +157,6 @@ export function StageFormRevenue({
           estimasiNilai={parseCurrencyDigits(estimasiNilai)}
           hargaFinal={realisasiRevenue}
           onHargaFinalChange={onRealisasiRevenueChange}
-          catatanHargaFinal={catatanHargaFinal}
-          onCatatanHargaFinalChange={onCatatanHargaFinalChange}
           touched={wonReasonTouched}
           onTouchedChange={onWonReasonTouchedChange}
         />
@@ -177,8 +167,6 @@ export function StageFormRevenue({
           <LostReasonFields
             selectedCategory={lostReasonCategory}
             onCategoryChange={onLostReasonCategoryChange}
-            detail={lostReasonDetail}
-            onDetailChange={onLostReasonDetailChange}
             touched={lostReasonTouched}
             onTouchedChange={onLostReasonTouchedChange}
           />

@@ -70,8 +70,9 @@ interface WonPriceFieldsProps {
   estimasiNilai: number | string | null | undefined;
   hargaFinal: string;
   onHargaFinalChange: (value: string) => void;
-  catatanHargaFinal: string;
-  onCatatanHargaFinalChange: (value: string) => void;
+  /** Tanpa onCatatanHargaFinalChange, textarea catatan disembunyikan (catatan diambil dari field lain). */
+  catatanHargaFinal?: string;
+  onCatatanHargaFinalChange?: (value: string) => void;
   touched?: boolean;
   onTouchedChange?: (touched: boolean) => void;
 }
@@ -80,7 +81,7 @@ export function WonPriceFields({
   estimasiNilai,
   hargaFinal,
   onHargaFinalChange,
-  catatanHargaFinal,
+  catatanHargaFinal = '',
   onCatatanHargaFinalChange,
   touched = false,
   onTouchedChange,
@@ -107,36 +108,38 @@ export function WonPriceFields({
         errorMessage={showHargaError ? 'Harga final wajib lebih dari 0.' : undefined}
       />
 
-      <TextField
-        isRequired
-        isInvalid={showCatatanError}
-        value={catatanHargaFinal}
-        onChange={(val) => {
-          onCatatanHargaFinalChange(val.slice(0, WON_REASON_MAX_LENGTH));
-          onTouchedChange?.(true);
-        }}
-        className='flex w-full flex-col gap-1.5'
-      >
-        <Label className='sr-only'>Alasan atau catatan harga final</Label>
-        <div className='relative w-full'>
-          <TextArea
-            rows={4}
-            required
-            placeholder='Contoh: Harga turun setelah negosiasi diskon volume.'
-            aria-label='Catatan Harga Final'
-            className='w-full min-h-[104px] rounded-xl border border-border bg-card px-3 py-2.5 pb-7 text-xs sm:text-sm text-foreground transition-all placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary aria-invalid:border-destructive aria-invalid:focus:border-destructive aria-invalid:focus:ring-destructive resize-none'
-          />
-          <span className='pointer-events-none absolute right-3 bottom-2 text-[11px] text-muted-foreground tabular-nums'>
-            {catatanHargaFinal.length}/{WON_REASON_MAX_LENGTH} Characters
-          </span>
-        </div>
-        {showCatatanError && (
-          <FieldError className='text-xs text-destructive flex items-center gap-1.5'>
-            <TriangleExclamation width={14} height={14} className='shrink-0' />
-            <span>Catatan harga final wajib diisi.</span>
-          </FieldError>
-        )}
-      </TextField>
+      {onCatatanHargaFinalChange && (
+        <TextField
+          isRequired
+          isInvalid={showCatatanError}
+          value={catatanHargaFinal}
+          onChange={(val) => {
+            onCatatanHargaFinalChange(val.slice(0, WON_REASON_MAX_LENGTH));
+            onTouchedChange?.(true);
+          }}
+          className='flex w-full flex-col gap-1.5'
+        >
+          <Label className='sr-only'>Alasan atau catatan harga final</Label>
+          <div className='relative w-full'>
+            <TextArea
+              rows={4}
+              required
+              placeholder='Contoh: Harga turun setelah negosiasi diskon volume.'
+              aria-label='Catatan Harga Final'
+              className='w-full min-h-[104px] rounded-xl border border-border bg-card px-3 py-2.5 pb-7 text-xs sm:text-sm text-foreground transition-all placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary aria-invalid:border-destructive aria-invalid:focus:border-destructive aria-invalid:focus:ring-destructive resize-none'
+            />
+            <span className='pointer-events-none absolute right-3 bottom-2 text-[11px] text-muted-foreground tabular-nums'>
+              {catatanHargaFinal.length}/{WON_REASON_MAX_LENGTH} Characters
+            </span>
+          </div>
+          {showCatatanError && (
+            <FieldError className='text-xs text-destructive flex items-center gap-1.5'>
+              <TriangleExclamation width={14} height={14} className='shrink-0' />
+              <span>Catatan harga final wajib diisi.</span>
+            </FieldError>
+          )}
+        </TextField>
+      )}
 
       <PriceDiffBanner estimasiNilai={estimasiNilai} finalNilai={parsedFinal} />
     </div>

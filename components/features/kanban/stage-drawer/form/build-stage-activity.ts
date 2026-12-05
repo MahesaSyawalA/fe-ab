@@ -27,9 +27,7 @@ type StageForm = Pick<
   | 'estimasiNilai'
   | 'targetClosing'
   | 'statusClosing'
-  | 'catatanHargaFinal'
   | 'lostReasonCategory'
-  | 'lostReasonDetail'
   | 'spesifikasiKebutuhan'
   | 'gpsData'
 >;
@@ -116,12 +114,12 @@ export function buildCreatedTicketParams({
 
   const lostReasonFormatted =
     stageType === 'revenue' && f.statusClosing === 'lost'
-      ? formatLostReason(f.lostReasonCategory, f.lostReasonDetail) || null
+      ? formatLostReason(f.lostReasonCategory, f.catatan) || null
       : null;
 
   const isWonRevenue = stageType === 'revenue' && f.statusClosing === 'won';
   const finalWonPrice = isWonRevenue ? parseNilai(f, stageType) : null;
-  const finalWonNote = isWonRevenue ? (f.catatanHargaFinal.trim() || null) : null;
+  const finalWonNote = isWonRevenue ? (f.catatan.trim() || null) : null;
 
   const createPayload: CreateTiketInput = {
     id_pelanggan: selectedPelanggan?.id_pelanggan || '',
@@ -251,13 +249,11 @@ export function buildMoveParams({
     ticketUpdates.tanggal_closing = f.tanggalAktivitas;
     ticketUpdates.alasan_lost =
       f.statusClosing === 'lost'
-        ? formatLostReason(f.lostReasonCategory, f.lostReasonDetail) ||
-          f.catatan.trim() ||
-          null
+        ? formatLostReason(f.lostReasonCategory, f.catatan) || null
         : null;
     ticketUpdates.harga_final = isWon ? parseNilai(f, stageType) : null;
     ticketUpdates.catatan_harga_final = isWon
-      ? f.catatanHargaFinal.trim() || null
+      ? f.catatan.trim() || null
       : null;
   }
 
