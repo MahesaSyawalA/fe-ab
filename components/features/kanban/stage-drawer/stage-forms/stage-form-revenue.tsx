@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { Label } from '@heroui/react';
 import { cn } from '@/lib/utils';

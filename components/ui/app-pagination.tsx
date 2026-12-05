@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { Pagination } from '@heroui/react';
 import { cn } from '@/lib/utils';
 import type { PaginationMeta } from '@/types/pagination.types';

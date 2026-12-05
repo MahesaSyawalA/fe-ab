@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, ArrowLeft, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { SubpageHeader } from '@/components/ui/subpage-header';

@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useKanbanTicketDetailQuery } from '@/hooks/queries/use-kanban-query';
 import { Skeleton } from '@/components/ui/skeleton';

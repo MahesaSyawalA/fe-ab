@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { ProspekNegotiationDrawerProps } from './negotiation/negotiation-content';
 import { ProspekNegotiationModal } from './negotiation/prospek-negotiation-modal';

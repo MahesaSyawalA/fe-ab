@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { StageCurrencyInput, StageDatePicker } from '../inputs';
 
 export interface StageFormPoProps {

@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { Table } from '@heroui/react';
 import { Skeleton } from '@/components/ui/skeleton';
 

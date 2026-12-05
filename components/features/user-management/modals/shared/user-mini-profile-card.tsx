@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { getUserInitials } from '@/lib/auth-helpers';
 import { cn } from '@/lib/utils';
 import type { ManagedUser, ManagedUserRole } from '../../types';

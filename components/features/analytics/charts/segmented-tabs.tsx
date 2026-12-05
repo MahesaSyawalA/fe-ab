@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { Tabs } from '@heroui/react';
 import { cn } from '@/lib/utils';
 

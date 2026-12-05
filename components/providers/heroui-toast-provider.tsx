@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { Toast } from '@heroui/react';
 import { useIsMobile } from '@/hooks/use-mobile';
 

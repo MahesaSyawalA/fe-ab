@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { EvidenceFileState } from '../types';
 import { StageFileInput } from '../inputs';
 

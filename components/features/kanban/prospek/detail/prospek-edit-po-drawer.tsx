@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { ProspekEditPoDrawerProps } from './edit-po/edit-po-content';
 import { ProspekEditPoModal } from './edit-po/prospek-edit-po-modal';

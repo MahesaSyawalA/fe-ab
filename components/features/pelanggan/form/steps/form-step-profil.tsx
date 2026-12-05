@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { Hospital } from 'lucide-react';
 import { Label } from '@heroui/react';
 import { TriangleExclamation } from '@gravity-ui/icons';

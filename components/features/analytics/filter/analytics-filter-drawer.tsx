@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { FilterSelectOption } from '@/components/features/kanban/filter/inputs/filter-select-input';
 import type { AnalyticsParams } from '@/types/analytics.types';

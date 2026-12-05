@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { Label } from '@heroui/react';
 import { StageTextAreaInput } from '@/components/features/kanban/stage-drawer/inputs/stage-text-area-input';
 import { cn } from '@/lib/utils';

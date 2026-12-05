@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { Modal } from '@heroui/react';
 import {
   ProspekEditFormFields,

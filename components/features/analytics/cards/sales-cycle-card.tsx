@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { SurfaceCard } from '@/components/ui/surface-card';
 import { CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';

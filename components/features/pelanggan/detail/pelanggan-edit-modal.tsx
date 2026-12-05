@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { usePelangganEditForm } from './use-pelanggan-edit-form';
 import { PelangganEditDialog } from './pelanggan-edit-dialog';

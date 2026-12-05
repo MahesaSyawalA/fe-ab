@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { Search, Filter } from 'lucide-react';
 import { SearchField } from '@heroui/react';
 import { Button } from '@/components/ui/button';

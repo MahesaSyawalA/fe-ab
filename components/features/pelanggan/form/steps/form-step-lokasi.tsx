@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { MapPin } from 'lucide-react';
 import { Control, Controller, UseFormSetValue } from 'react-hook-form';
 import { Button } from '@/components/ui/button';

@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { Search, Filter } from 'lucide-react';
 import { SearchField } from '@heroui/react';
 import { ChipFilter, ChipFilterItem } from '@/components/ui/chip-filter';

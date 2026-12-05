@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { Banknote } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';

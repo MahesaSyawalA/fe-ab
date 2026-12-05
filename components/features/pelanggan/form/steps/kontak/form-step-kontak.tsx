@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { ContactRound, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { KontakInputItem } from '../../types';

@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';

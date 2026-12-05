@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { StageTextFieldInput, StageCurrencyInput } from '../inputs';
 
 export interface StageFormQuotationProps {

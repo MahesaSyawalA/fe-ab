@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { Building2, Calendar } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';

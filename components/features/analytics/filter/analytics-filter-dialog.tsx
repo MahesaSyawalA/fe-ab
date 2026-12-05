@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { Modal } from '@heroui/react';
 import type { FilterSelectOption } from '@/components/features/kanban/filter/inputs/filter-select-input';
 import { guardPopupDismiss } from '@/lib/utils';

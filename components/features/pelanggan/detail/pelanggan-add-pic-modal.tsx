@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { X } from 'lucide-react';
 import { Modal } from '@heroui/react';
 import { useIsMobile } from '@/hooks/use-mobile';

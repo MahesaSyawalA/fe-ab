@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { TriangleExclamation } from '@gravity-ui/icons';
 import type { PelangganEditFormState } from './use-pelanggan-edit-form';
 import { PelangganEditProfileSection } from './pelanggan-edit-profile-section';

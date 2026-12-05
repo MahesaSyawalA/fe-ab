@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { KanbanFilterState } from './filter-state';
 import { KanbanFilterDialog } from './kanban-filter-dialog';

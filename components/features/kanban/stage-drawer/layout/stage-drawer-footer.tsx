@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { Loader2 } from 'lucide-react';
 import { DrawerFooter } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';

@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { StageDrawerMode } from '../types';
 import { StageCurrencyInput, StageDatePicker } from '../inputs';
 

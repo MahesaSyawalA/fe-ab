@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import type { TiketStatus } from '@/types/ticket.types';
