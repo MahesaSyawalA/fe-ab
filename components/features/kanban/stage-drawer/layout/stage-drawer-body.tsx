@@ -82,8 +82,6 @@ export function StageDrawerBody({ mode, stageType, form }: StageDrawerBodyProps)
 
       {stageType === 'quotation' && (
         <StageFormQuotation
-          noQuotation={form.noQuotation}
-          onNoQuotationChange={form.setNoQuotation}
           nilaiQuotation={form.nilaiQuotation}
           onNilaiQuotationChange={form.setNilaiQuotation}
           revisiKe={form.revisiKe}
@@ -92,8 +90,6 @@ export function StageDrawerBody({ mode, stageType, form }: StageDrawerBodyProps)
 
       {stageType === 'po' && (
         <StageFormPo
-          noPo={form.noPo}
-          onNoPoChange={form.setNoPo}
           nominalPo={form.nominalPo}
           onNominalPoChange={form.setNominalPo}
           targetPengiriman={form.targetPengiriman}

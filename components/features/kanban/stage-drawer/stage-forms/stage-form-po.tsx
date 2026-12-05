@@ -1,15 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import {
-  StageTextFieldInput,
-  StageCurrencyInput,
-  StageDatePicker,
-} from '../inputs';
+import { StageCurrencyInput, StageDatePicker } from '../inputs';
 
 export interface StageFormPoProps {
-  noPo: string;
-  onNoPoChange: (val: string) => void;
   nominalPo: string;
   onNominalPoChange: (val: string) => void;
   targetPengiriman: string;
@@ -17,7 +11,6 @@ export interface StageFormPoProps {
 }
 
 export function StageFormPo({
-  noPo,
   nominalPo,
   onNominalPoChange,
   targetPengiriman,
@@ -25,16 +18,6 @@ export function StageFormPo({
 }: StageFormPoProps) {
   return (
     <div className='flex flex-col gap-3'>
-
-      <StageTextFieldInput
-        label='Nomor PO (Auto-Generated)'
-        isRequired
-        readOnly
-        value={noPo}
-        placeholder='Dibuat otomatis saat disimpan'
-        inputClassName='bg-muted/60 text-muted-foreground cursor-default'
-      />
-
       <StageCurrencyInput
         label='Total Nilai Purchase Order'
         name='nominalPo'

@@ -94,11 +94,9 @@ export function useStageActivityForm({
   const [mediaKomunikasi, setMediaKomunikasi] = React.useState('WhatsApp');
   const [jadwalFollowUp, setJadwalFollowUp] = React.useState('');
 
-  const [noQuotation, setNoQuotation] = React.useState('');
   const [nilaiQuotation, setNilaiQuotation] = React.useState('');
   const [revisiKe, setRevisiKe] = React.useState('1');
 
-  const [noPo, setNoPo] = React.useState('');
   const [nominalPo, setNominalPo] = React.useState('');
   const [targetPengiriman, setTargetPengiriman] = React.useState('');
 
@@ -307,14 +305,10 @@ export function useStageActivityForm({
     setMediaKomunikasi,
     jadwalFollowUp,
     setJadwalFollowUp,
-    noQuotation,
-    setNoQuotation,
     nilaiQuotation,
     setNilaiQuotation,
     revisiKe,
     setRevisiKe,
-    noPo,
-    setNoPo,
     nominalPo,
     setNominalPo,
     targetPengiriman,
